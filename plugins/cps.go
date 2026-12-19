@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/gofiber/fiber/v2"
 	"gopkg.in/yaml.v3"
@@ -260,6 +261,33 @@ func (p *CPSPlugin) Shutdown() error {
 	return nil
 }
 
+// writeFileAtomic replaces a file in one step: after a power loss there is
+// either the old or the new content, never a part of it
+func writeFileAtomic(path string, data []byte, perm os.FileMode) error {
+	f, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name()) // fails after the rename, which is fine
+
+	if _, err := f.Write(data); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Chmod(perm); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	return os.Rename(f.Name(), path)
+}
+
 // loadSettings handles GET /api/cps/load
 func (p *CPSPlugin) loadSettings(c *fiber.Ctx) error {
 	// Read the settings file
@@ -303,14 +331,20 @@ func (p *CPSPlugin) saveSettings(c *fiber.Ctx) error {
 	// Update the yaml.Node tree with new values while preserving structure
 	updateYAMLNodeWithValues(&rootNode, newSettings)
 
-	// Marshal back to YAML
-	data, err := yaml.Marshal(&rootNode)
-	if err != nil {
+	// Back to YAML with 2 spaces per level, as in the original file (the
+	// default is 4): other programs on the radio edit this file line by line
+	var buf bytes.Buffer
+	enc := yaml.NewEncoder(&buf)
+	enc.SetIndent(2)
+	if err := enc.Encode(&rootNode); err != nil {
+		return SendError(c, 500, fmt.Errorf("failed to serialize settings: %w", err))
+	}
+	if err := enc.Close(); err != nil {
 		return SendError(c, 500, fmt.Errorf("failed to serialize settings: %w", err))
 	}
 
 	// Write to file
-	if err := os.WriteFile(p.settingsPath, data, 0644); err != nil {
+	if err := writeFileAtomic(p.settingsPath, buf.Bytes(), 0644); err != nil {
 		return SendError(c, 500, fmt.Errorf("failed to write settings file: %w", err))
 	}
 
