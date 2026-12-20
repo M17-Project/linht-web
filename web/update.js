@@ -61,7 +61,8 @@ const Update = {
     show() {
         const st = this.status;
         const running = st.state === 'running';
-        document.getElementById('update-version').textContent = st.version;
+        document.getElementById('update-version').textContent =
+            st.slot ? `${st.version} (slot ${st.slot})` : st.version;
 
         const state = document.getElementById('update-state');
         state.className = 'update-state';
@@ -83,6 +84,9 @@ const Update = {
         } else if (!st.data_partition) {
             state.textContent = 'This system has no data partition on /home: it cannot be updated from here, flash a current image first';
             state.classList.add('update-state-failed');
+        } else if (!st.slot) {
+            state.textContent = 'This system has no slots A and B: it cannot be updated from here, flash a current image first';
+            state.classList.add('update-state-failed');
         } else {
             state.textContent = '';
         }
@@ -98,7 +102,7 @@ const Update = {
         const busy = running || this.uploading;
         document.getElementById('update-upload-btn').disabled = busy;
         document.getElementById('update-delete-btn').disabled = busy || !st.archive;
-        document.getElementById('update-install-btn').disabled = busy || !st.archive || !st.data_partition;
+        document.getElementById('update-install-btn').disabled = busy || !st.archive || !st.data_partition || !st.slot;
 
         const log = document.getElementById('update-log');
         const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
@@ -168,7 +172,8 @@ const Update = {
 
     async install() {
         const name = this.status && this.status.archive ? this.status.archive.name : 'the archive';
-        if (!confirm(`Install ${name}?\n\nThe whole system is replaced and the radio reboots. /home is kept. Keep the radio powered until it is back.`)) {
+        const other = this.status && this.status.slot === 'A' ? 'B' : 'A';
+        if (!confirm(`Install ${name}?\n\nIt is written into slot ${other}, then the radio reboots into it. /home is kept.`)) {
             return;
         }
         const data = await apiCall('Starting the update...', '/api/update/install', { method: 'POST' }, 'Update started');

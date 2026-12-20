@@ -20,7 +20,9 @@ import (
 // UpdatePlugin puts a new system on the radio: a package of linht-build
 // (.tar.gz), only the image from it (.wic.zst), or the root file system
 // archive of an image build (.rootfs.tar.zst) is uploaded to the data
-// partition, and linht-update (meta-linht-software) installs it and reboots. The script
+// partition, and linht-update (meta-linht-software) installs it and reboots.
+// The radio has two system partitions, slot A and B: the update is written
+// into the one that is not running, and the radio then starts that one. The script
 // does the work and survives a restart of this server, which it replaces:
 // it runs in a systemd unit of its own. This plugin stores the archive,
 // starts the script and shows its state and log, which the script writes
@@ -93,6 +95,7 @@ type updateArchive struct {
 
 type updateStatus struct {
 	Version       string         `json:"version"`        // of the running system
+	Slot          string         `json:"slot"`           // it runs from: "A", "B", or "" on a unit without slots
 	DataPartition bool           `json:"data_partition"` // /home is a partition of its own
 	FreeBytes     uint64         `json:"free_bytes"`     // where the archive is stored
 	Archive       *updateArchive `json:"archive"`
@@ -123,6 +126,15 @@ func osReleaseVersion() string {
 		}
 	}
 	return "unknown"
+}
+
+// slot asks linht-update which system partition is running
+func (p *UpdatePlugin) slot() string {
+	out, err := exec.Command(p.command, "--slot").Output()
+	if err != nil {
+		return ""
+	}
+	return strings.ToUpper(strings.TrimSpace(string(out)))
 }
 
 // onOwnPartition tells whether path is on another file system than /
@@ -191,6 +203,7 @@ func (p *UpdatePlugin) status(c *fiber.Ctx) error {
 
 	st := updateStatus{
 		Version:       osReleaseVersion(),
+		Slot:          p.slot(),
 		DataPartition: onOwnPartition(existingDir(p.dir)),
 		FreeBytes:     freeBytes(p.dir),
 		Archive:       p.archive(),
