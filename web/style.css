@@ -1166,3 +1166,45 @@ button:hover,
         margin-left: 8px;
     }
 }
+/* Update tab */
+.update-container {
+    padding: 0 1rem 1rem;
+}
+
+.update-container p {
+    margin: 0.5rem 0;
+}
+
+.update-hint {
+    opacity: 0.75;
+    max-width: 60rem;
+}
+
+.update-state {
+    min-height: 1.4em;
+    font-weight: bold;
+}
+
+.update-state-running {
+    color: #ffcc00;
+}
+
+.update-state-failed {
+    color: #ff3333;
+}
+
+.update-state-done {
+    color: #00ff00;
+}
+
+.update-progress {
+    width: 100%;
+    margin: 0.5rem 0;
+}
+
+.update-log {
+    white-space: pre-wrap;
+    min-height: 12rem;
+    max-height: 50vh;
+    overflow-y: auto;
+}

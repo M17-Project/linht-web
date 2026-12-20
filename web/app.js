@@ -75,7 +75,8 @@ function switchTab(tabName) {
             CPS.init();
             Clock.init();
         },
-        services: () => Services.init()
+        services: () => Services.init(),
+        update: () => Update.init()
     };
     
     const loader = dataLoaders[tabName];

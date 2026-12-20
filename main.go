@@ -70,6 +70,10 @@ type Config struct {
 		Prefix          string `yaml:"prefix"`
 		DefaultLogLines string `yaml:"default_log_lines"`
 	} `yaml:"services"`
+	Update struct {
+		Dir     string `yaml:"dir"`
+		Command string `yaml:"command"`
+	} `yaml:"update"`
 	Plugins []string `yaml:"plugins"`
 }
 
@@ -102,6 +106,10 @@ func main() {
 		WriteTimeout: ServerWriteTimeout,
 		AppName:      "Linht Web Manager",
 		BodyLimit:    MaxBodySize,
+		// Request bodies are handed to the handlers as they arrive, not read
+		// into memory first: the update plugin writes its upload (several
+		// hundred MB) straight to the data partition
+		StreamRequestBody: true,
 	})
 
 	// Add logger middleware
@@ -235,6 +243,11 @@ func initPlugins(app *fiber.App, dockerClient *client.Client) error {
 			pluginConfig = map[string]interface{}{
 				"prefix":            config.Services.Prefix,
 				"default_log_lines": config.Services.DefaultLogLines,
+			}
+		case "update":
+			pluginConfig = map[string]interface{}{
+				"dir":     config.Update.Dir,
+				"command": config.Update.Command,
 			}
 		}
 
