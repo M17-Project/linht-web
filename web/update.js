@@ -1,7 +1,7 @@
 // System update
-// Uploads a package of linht-build (or only the root file system archive
-// from it) and has the radio install it (linht-update). The radio reboots at
-// the end.
+// Uploads a package of linht-build (or only the image from it, or the root
+// file system archive of an image build) and has the radio install it
+// (linht-update). The radio reboots at the end.
 
 const Update = {
     initialized: false,
@@ -110,8 +110,8 @@ const Update = {
 
     // XMLHttpRequest, not fetch: it reports how much of the file is sent
     upload(file) {
-        if (!file.name.endsWith('.tar.gz') && !file.name.endsWith('.tar.zst')) {
-            showToast('Choose a LinHT package (.tar.gz) or the rootfs.tar.zst from it', 'error');
+        if (!['.tar.gz', '.wic.zst', '.tar.zst'].some(suffix => file.name.endsWith(suffix))) {
+            showToast('Choose a LinHT package (.tar.gz) or the .wic.zst image from it', 'error');
             return;
         }
         const progress = document.getElementById('update-progress');

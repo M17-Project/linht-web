@@ -18,9 +18,9 @@ import (
 )
 
 // UpdatePlugin puts a new system on the radio: a package of linht-build
-// (.tar.gz), or only the root file system archive from it (.rootfs.tar.zst),
-// is uploaded to the data partition, and linht-update (meta-linht-software)
-// installs it and reboots. The script
+// (.tar.gz), only the image from it (.wic.zst), or the root file system
+// archive of an image build (.rootfs.tar.zst) is uploaded to the data
+// partition, and linht-update (meta-linht-software) installs it and reboots. The script
 // does the work and survives a restart of this server, which it replaces:
 // it runs in a systemd unit of its own. This plugin stores the archive,
 // starts the script and shows its state and log, which the script writes
@@ -36,9 +36,9 @@ const (
 	updateLogTail = 64 * 1024
 )
 
-// what linht-update takes: a package of linht-build, or the root file
-// system archive that is in it
-var updateSuffixes = []string{".tar.gz", ".tar.zst"}
+// what linht-update takes: a package of linht-build, the image that is in
+// it, or the root file system archive of an image build
+var updateSuffixes = []string{".tar.gz", ".wic.zst", ".tar.zst"}
 
 // updateArchiveName tells whether name is that of such a file
 func updateArchiveName(name string) bool {
@@ -215,7 +215,7 @@ func (p *UpdatePlugin) status(c *fiber.Ctx) error {
 func (p *UpdatePlugin) uploadArchive(c *fiber.Ctx) error {
 	name := filepath.Base(c.Query("name"))
 	if !updateArchiveName(name) {
-		return SendErrorMessage(c, 400, "Not a LinHT package (.tar.gz) or root file system archive (.tar.zst)")
+		return SendErrorMessage(c, 400, "Not a LinHT package (.tar.gz), image (.wic.zst) or root file system archive (.tar.zst)")
 	}
 	if !p.upload.TryLock() {
 		return SendErrorMessage(c, 409, "Another upload is running")
