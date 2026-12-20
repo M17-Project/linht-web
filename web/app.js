@@ -134,7 +134,7 @@ async function loadImages() {
 function renderImage(image) {
     const tags = Array.isArray(image.tags) ? image.tags.join(', ') : image.tags;
     const size = formatBytes(image.size);
-    const created = new Date(image.created).toLocaleString();
+    const created = formatDate(image.created);
     
     return `
         <div class="card">
@@ -247,7 +247,7 @@ function renderContainer(container) {
     const name = Array.isArray(container.names) && container.names.length > 0
         ? container.names[0].replace(/^\//, '') : 'unnamed';
     const state = container.state.toLowerCase();
-    const created = new Date(container.created).toLocaleString();
+    const created = formatDate(container.created);
     
     const actions = state === 'running'
         ? `<button class="btn" onclick="viewLogs('${container.id}')">Logs</button>
@@ -391,7 +391,7 @@ function showToast(message, type = 'info') {
 
 function showDetailedError(errorMessage, url) {
     const toast = document.getElementById('toast');
-    const timestamp = new Date().toLocaleTimeString();
+    const timestamp = formatTime(new Date());
     
     toast.innerHTML = `
         <strong>HTTP 500 Error</strong><br>

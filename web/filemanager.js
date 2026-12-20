@@ -102,7 +102,7 @@ const FileManager = {
     renderFileRow(item) {
         const icon = item.isDir ? '📁' : '📄';
         const size = item.isDir ? '-' : formatBytes(item.size);
-        const modified = new Date(item.modified).toLocaleString();
+        const modified = formatDate(item.modified);
         const nameClass = item.isDir ? 'fm-folder-name' : 'fm-file-name';
         const onclick = item.isDir 
             ? `FileManager.loadDirectory('${escapeHtml(item.path)}')`

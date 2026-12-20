@@ -53,7 +53,7 @@ const Clock = {
             return;
         }
         const s = this.ahead / 1000;
-        const time = new Date(Date.now() + this.ahead).toLocaleString();
+        const time = formatDate(Date.now() + this.ahead);
         const off = Math.abs(s) < 0.1 ? 'same as this computer'
             : Math.abs(s) < 120 ? `${Math.abs(s).toFixed(1)} s ${s > 0 ? 'ahead of' : 'behind'} this computer`
             : `wrong by ${Math.round(Math.abs(s) / 60)} min or more`;

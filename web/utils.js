@@ -44,3 +44,19 @@ async function apiCall(loadingMsg, url, options, successMsg, onSuccess) {
         }
     });
 }
+
+// Date and time are the same for everybody, not as the browser's language has
+// them: 2026-12-20 17:37:40, local time
+function formatTime(date) {
+    const two = (n) => String(n).padStart(2, '0');
+    return [date.getHours(), date.getMinutes(), date.getSeconds()].map(two).join(':');
+}
+
+function formatDate(value) {
+    const date = new Date(value);
+    if (isNaN(date)) {
+        return '-';
+    }
+    const two = (n) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} ${formatTime(date)}`;
+}

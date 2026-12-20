@@ -93,7 +93,7 @@ const Update = {
 
         const file = document.getElementById('update-file');
         if (st.archive) {
-            const when = new Date(st.archive.modified).toLocaleString();
+            const when = formatDate(st.archive.modified);
             file.textContent = `${st.archive.name} (${formatBytes(st.archive.size)}, uploaded ${when})`;
         } else {
             file.textContent = `No archive uploaded (${formatBytes(st.free_bytes)} free)`;
