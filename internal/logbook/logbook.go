@@ -47,10 +47,12 @@ type Row struct {
 	Bad  *float64 `json:"bad"` // % of bad voice frames
 }
 
-// Log is the file of linht-menu. Callsign is the own one, for ADIF.
+// Log is the file of linht-menu. Callsign is the own one, for ADIF, Calls
+// those of DMR IDs (Contacts and RadioID).
 type Log struct {
 	db       store.DB
 	Callsign func() string
+	Calls    func(ctx context.Context, ids []int64) (map[int64]string, error)
 }
 
 func New(path string) *Log { return &Log{db: store.DB{Path: path, Schema: schema}} }
@@ -210,9 +212,22 @@ func (l *Log) export(w http.ResponseWriter, r *http.Request) {
 	if l.Callsign != nil {
 		own = l.Callsign()
 	}
+	// the callsigns of the DMR IDs
+	ids := []int64{}
+	for _, r := range rows {
+		if n, err := strconv.ParseInt(r.Src, 10, 64); r.Mode == "DMR" && err == nil {
+			ids = append(ids, n)
+		}
+	}
+	calls := map[int64]string{}
+	if l.Calls != nil && len(ids) > 0 {
+		if c, err := l.Calls(r.Context(), ids); err == nil {
+			calls = c
+		}
+	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("Content-Disposition", `attachment; filename="linht-log.adi"`)
-	ADIF(w, rows, own, time.Now())
+	ADIF(w, rows, own, calls, time.Now())
 }
 
 // CSV writes every row, with all its columns
@@ -252,9 +267,10 @@ var decode = regexp.MustCompile(`^(\S+) (\S+)(?: (\S+))?  ([+-]\d+) dB`)
 var grid = regexp.MustCompile(`^[A-R]{2}[0-9]{2}([a-x]{2})?$`)
 
 // contact is the ADIF record of a row, or nil when it is no amateur contact
-// (TETRA, DAPNET, RS41, APRS, a squelch without a callsign, an own
-// transmission with no other station)
-func contact(r Row, own string) map[string]string {
+// (TETRA, DAPNET, RS41, APRS, dPMR, NXDN, DMR IDs whose callsign is not
+// known, a squelch without a callsign, an own transmission with no other
+// station)
+func contact(r Row, own string, calls map[int64]string) map[string]string {
 	if r.Dir != "rx" {
 		return nil
 	}
@@ -272,6 +288,35 @@ func contact(r Row, own string) map[string]string {
 		}
 		if r.Lat != nil && r.Lon != nil {
 			rec["LAT"], rec["LON"] = location(*r.Lat, 'N', 'S'), location(*r.Lon, 'E', 'W')
+		}
+	case "DMR":
+		// a DMR ID: its callsign from Contacts or RadioID, else the talker
+		// alias if it is one (its first word)
+		id, err := strconv.ParseInt(r.Src, 10, 64)
+		call := calls[id]
+		if call == "" {
+			call = strings.ToUpper(strings.SplitN(strings.TrimSpace(r.Text), " ", 2)[0])
+		}
+		if err != nil || !callsign.MatchString(call) || !strings.HasPrefix(r.Kind, "group") && !strings.HasPrefix(r.Kind, "private") {
+			return nil
+		}
+		rec["CALL"] = call
+		rec["MODE"], rec["SUBMODE"] = "DIGITALVOICE", "DMR"
+		dst := "TG " + r.Dst
+		if strings.HasPrefix(r.Kind, "private") {
+			dst = "to " + r.Dst
+		}
+		rec["COMMENT"] = strings.TrimSpace(fmt.Sprintf("DMR ID %s %s %s %s", r.Src, r.Chan, dst, r.Text))
+	case "YSF", "D-STAR":
+		// D-STAR: the 4 characters after the slash are a note, not a part of the callsign
+		call, note, _ := strings.Cut(strings.ToUpper(strings.TrimSpace(r.Src)), "/")
+		if !callsign.MatchString(call) {
+			return nil
+		}
+		rec["CALL"] = call
+		rec["MODE"], rec["SUBMODE"] = "DIGITALVOICE", map[string]string{"YSF": "C4FM", "D-STAR": "DSTAR"}[r.Mode]
+		if c := strings.TrimSpace(strings.Join([]string{note, r.Text}, " ")); c != "" {
+			rec["COMMENT"] = c
 		}
 	case "FT8", "FT4":
 		// a message to the own callsign: the other station is the second word
@@ -323,8 +368,9 @@ func location(v float64, pos, neg byte) string {
 var adifOrder = []string{"CALL", "QSO_DATE", "TIME_ON", "QSO_DATE_OFF", "TIME_OFF", "BAND", "FREQ", "MODE", "SUBMODE",
 	"RST_RCVD", "GRIDSQUARE", "LAT", "LON", "STATION_CALLSIGN", "COMMENT"}
 
-// ADIF writes the amateur contacts of the rows (ADIF 3.1)
-func ADIF(w io.Writer, rows []Row, own string, now time.Time) (int, error) {
+// ADIF writes the amateur contacts of the rows (ADIF 3.1), calls: the
+// callsigns of DMR IDs
+func ADIF(w io.Writer, rows []Row, own string, calls map[int64]string, now time.Time) (int, error) {
 	var b strings.Builder
 	field := func(name, v string) { fmt.Fprintf(&b, "<%s:%d>%s ", name, len(v), v) }
 	b.WriteString("LinHT log, the amateur contacts\n")
@@ -334,7 +380,7 @@ func ADIF(w io.Writer, rows []Row, own string, now time.Time) (int, error) {
 	b.WriteString("<EOH>\n")
 	n := 0
 	for _, r := range rows {
-		rec := contact(r, own)
+		rec := contact(r, own, calls)
 		if rec == nil {
 			continue
 		}

@@ -21,18 +21,27 @@ var rows = []Row{
 	{ID: 7, TS: 1800000060, Mode: "APRS", Freq: 437825000, Dir: "rx", Src: "N0CALL-9", Text: "mobile"},
 	{ID: 8, TS: 1800000070, Dur: 5, Mode: "FM", Freq: 433500000, Dir: "rx"},
 	{ID: 9, TS: 1800000080, Dur: 9, Mode: "M17", Freq: 433475000, Dir: "rx", Src: "M17-XOR"},
+	{ID: 10, TS: 1800000090, Dur: 6, Mode: "YSF", Freq: 433450000, Dir: "rx", Src: "B4LLS", Dst: "**********"},
+	{ID: 11, TS: 1800000100, Dur: 3, Mode: "D-STAR", Freq: 433450000, Dir: "rx", Src: "N0CALL/TEST", Dst: "CQCQCQ", Text: "Hello"},
+	{ID: 12, TS: 1800000110, Dur: 4, Mode: "DMR", Freq: 433450000, Dir: "rx", Src: "1234567", Dst: "9", Kind: "group", Chan: "TS2 CC1"},
+	{ID: 14, TS: 1800000130, Dur: 5, Mode: "DMR", Freq: 433450000, Dir: "rx", Src: "2345678", Dst: "7654321", Kind: "private", Chan: "TS1 CC1", Text: "L1NHT Tom"},
+	{ID: 15, TS: 1800000140, Dur: 5, Mode: "DMR", Freq: 433450000, Dir: "rx", Src: "3456789", Dst: "9", Kind: "group", Chan: "TS2 CC1"},
+	{ID: 13, TS: 1800000120, Dur: 2, Mode: "NXDN", Freq: 433450000, Dir: "rx", Src: "3001", Dst: "200"},
 }
 
 func TestADIF(t *testing.T) {
 	var b bytes.Buffer
-	n, err := ADIF(&b, rows, "L1GMA", time.Unix(1800001000, 0))
+	calls := map[int64]string{1234567: "N0CALL"} // from Contacts or RadioID, 3456789 unknown
+	n, err := ADIF(&b, rows, "L1GMA", calls, time.Unix(1800001000, 0))
 	if err != nil {
 		t.Fatal(err)
 	}
 	out := b.String()
-	// the M17 call, the FT8 and FT4 replies to the own call: no TETRA, APRS,
-	// FM squelch, own transmission, CQ of another station, reflector
-	if n != 3 || strings.Count(out, "<EOR>") != 3 {
+	// the M17, YSF and D-STAR calls, the FT8 and FT4 replies to the own call,
+	// DMR with a callsign from the list or the alias: no TETRA, APRS, FM
+	// squelch, own transmission, CQ of another station, reflector, NXDN, DMR
+	// whose callsign is not known
+	if n != 7 || strings.Count(out, "<EOR>") != 7 {
 		t.Fatalf("%d records:\n%s", n, out)
 	}
 	for _, want := range []string{
@@ -41,16 +50,20 @@ func TestADIF(t *testing.T) {
 			"<MODE:12>DIGITALVOICE <SUBMODE:3>M17 <LAT:11>N052 06.000 <LON:11>W021 30.000 <STATION_CALLSIGN:5>L1GMA <COMMENT:5>hello <EOR>",
 		"<CALL:5>B4LLS <QSO_DATE:8>20270115 <TIME_ON:6>080030 <BAND:4>70cm <FREQ:10>432.174000 <MODE:3>FT8 <RST_RCVD:3>-12 <GRIDSQUARE:4>JO92 ",
 		"<CALL:7>B4LLS/P ", "<MODE:4>MFSK <SUBMODE:3>FT4 <RST_RCVD:3>-05 <STATION",
+		"<CALL:5>B4LLS <QSO_DATE:8>20270115 <TIME_ON:6>080130 <QSO_DATE_OFF:8>20270115 <TIME_OFF:6>080136 <BAND:4>70cm <FREQ:10>433.450000 <MODE:12>DIGITALVOICE <SUBMODE:4>C4FM ",
+		"<CALL:6>N0CALL <QSO_DATE:8>20270115 <TIME_ON:6>080150 <QSO_DATE_OFF:8>20270115 <TIME_OFF:6>080154 <BAND:4>70cm <FREQ:10>433.450000 <MODE:12>DIGITALVOICE <SUBMODE:3>DMR <STATION_CALLSIGN:5>L1GMA <COMMENT:27>DMR ID 1234567 TS2 CC1 TG 9 <EOR>",
+		"<CALL:5>L1NHT ", "<SUBMODE:3>DMR <STATION_CALLSIGN:5>L1GMA <COMMENT:43>DMR ID 2345678 TS1 CC1 to 7654321 L1NHT Tom <EOR>",
+		"<CALL:6>N0CALL <QSO_DATE:8>20270115 <TIME_ON:6>080140 <QSO_DATE_OFF:8>20270115 <TIME_OFF:6>080143 <BAND:4>70cm <FREQ:10>433.450000 <MODE:12>DIGITALVOICE <SUBMODE:5>DSTAR <STATION_CALLSIGN:5>L1GMA <COMMENT:10>TEST Hello ",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in\n%s", want, out)
 		}
 	}
-	if strings.Contains(out, "1001") || strings.Contains(out, "APRS") || strings.Contains(out, "M17-XOR") {
+	if strings.Contains(out, "1001") || strings.Contains(out, "APRS") || strings.Contains(out, "M17-XOR") || strings.Contains(out, "3456789") || strings.Contains(out, "3001") {
 		t.Error("a row that is no amateur contact:\n" + out)
 	}
 	// without an own callsign the FT8 replies are not known as such
-	if n, _ := ADIF(&bytes.Buffer{}, rows, "", time.Now()); n != 1 {
+	if n, _ := ADIF(&bytes.Buffer{}, rows, "", nil, time.Now()); n != 4 { // M17, YSF, D-STAR, DMR by its alias
 		t.Error("without a callsign", n, "records")
 	}
 }

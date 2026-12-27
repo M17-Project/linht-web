@@ -95,6 +95,35 @@ func (b *Book) match(ctx context.Context, list []Contact) error {
 	return nil
 }
 
+// Callsigns are those of DMR IDs: the own contacts first, then RadioID.
+// IDs that neither knows are not there.
+func (b *Book) Callsigns(ctx context.Context, ids []int64) (map[int64]string, error) {
+	out := map[int64]string{}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	var people []Person
+	if err := b.people.Read(ctx, &people, store.SQL(person+"WHERE id IN (?)", ids)); err != nil {
+		return nil, err
+	}
+	for _, p := range people {
+		if p.Callsign != "" {
+			out[p.ID] = strings.ToUpper(p.Callsign)
+		}
+	}
+	var own []struct {
+		Number   int64  `json:"number"`
+		Callsign string `json:"callsign"`
+	}
+	if err := b.own.Read(ctx, &own, store.SQL("SELECT number, callsign FROM contacts WHERE kind = 'person' AND callsign IS NOT NULL AND number IN (?)", ids)); err != nil {
+		return nil, err
+	}
+	for _, c := range own {
+		out[c.Number] = strings.ToUpper(c.Callsign)
+	}
+	return out, nil
+}
+
 func like(s string) string {
 	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
 }

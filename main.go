@@ -79,12 +79,14 @@ func run(listen, hosts, settingsFile, updateDir, dataDir, logFile, runDir, shell
 		Slot:     updater.Slot,
 	}
 
+	book := contacts.New(dataDir)
 	logbook := logbook.New(logFile)
 	logbook.Callsign = func() string { return store.Get("settings.callsign") }
+	logbook.Calls = book.Callsigns
 
 	mux := http.NewServeMux()
 	for _, add := range []func(*http.ServeMux){store.Routes, updater.Routes, rf.Routes, services.Routes, sys.Routes,
-		channels.New(dataDir + "/channels.db").Routes, contacts.New(dataDir).Routes, logbook.Routes,
+		channels.New(dataDir + "/channels.db").Routes, book.Routes, logbook.Routes,
 		(&term.Terminals{Shell: shell}).Routes, files.Routes} {
 		add(mux)
 	}
