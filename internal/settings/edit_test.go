@@ -95,6 +95,8 @@ func TestLinesStayAsTheyAre(t *testing.T) {
 		{"settings.timezone", "2.0", "1", `  timezone: 1.0                 #UTC-referenced timezone offset`},
 		{"settings.fm.tx_power", "5", "0.5", `    tx_power: 0.5               #TX power level, W: 0.1 0.2 0.5 1 2 5 (5: about 4.5)`},
 		{"settings.fm.tx_tone", "162.2", "off", `    tx_tone: "off"              #off, CTCSS Hz (88.5), DCS (D023N, D023I)`},
+		{"tetra.tx_power", "0.1", "2", `  tx_power: 2.0                 #TX power level: 0.1 0.2 0.5 1 2 (2: 1.2 W)`},
+		{"settings.keyboard.timeout", "10", "30", `    timeout: 30                 #seconds before auto-off`},
 		{"settings.noise_reduction.nr_fm", "rx", "both", `    nr_fm: both                 #off, rx (what is received), tx (microphone), both`},
 		{"channels.vfo_0.extra.encr_key", "", "0123", `      encr_key: "0123"`},
 		{"channels.vfo_1.extra.dst", "", "OE1XYZ", `      dst: 'OE1XYZ'             #M17 destination`},
@@ -140,16 +142,19 @@ func TestOddFiles(t *testing.T) {
 func TestInvalidValues(t *testing.T) {
 	data := sample(t)
 	for path, values := range map[string][]string{
-		"settings.callsign":        {"TOOLONGCALL", "A\nB", "A\x00"},
-		"settings.fm.squelch":      {"10", "-1", "1.5", "", "x", "0x1", "1_0", "NaN"},
-		"settings.timezone":        {"15", "Inf"},
-		"settings.fm.tx_power":     {"4", ""},
-		"settings.fm.rx_tone":      {"999999", "D999N", ""},
-		"settings.gnss.enabled":    {"yes", "1", ""},
-		"settings.qth.locator":     {"XX", "ZZ00"},
-		"settings.ssb.low_cut":     {"2900"},
-		"channels.vfo_0.rx_freq":   {"399999999", "511000000", "433475000.5"},
-		"settings.no_such_setting": {"1"},
+		"settings.callsign":         {"TOOLONGCALL", "A\nB", "A\x00"},
+		"settings.fm.squelch":       {"10", "-1", "1.5", "", "x", "0x1", "1_0", "NaN"},
+		"settings.timezone":         {"15", "Inf"},
+		"settings.fm.tx_power":      {"4", ""},
+		"tetra.tx_power":            {"5", "1.2"},
+		"settings.ssb.tx_power":     {"5"},
+		"settings.keyboard.timeout": {"20", "3600"},
+		"settings.fm.rx_tone":       {"999999", "D999N", ""},
+		"settings.gnss.enabled":     {"yes", "1", ""},
+		"settings.qth.locator":      {"XX", "ZZ00"},
+		"settings.ssb.low_cut":      {"2900"},
+		"channels.vfo_0.rx_freq":    {"399999999", "511000000", "433475000.5"},
+		"settings.no_such_setting":  {"1"},
 	} {
 		for _, v := range values {
 			old := ""

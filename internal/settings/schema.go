@@ -54,10 +54,14 @@ func field(section, path, label, kind string) Field {
 
 var (
 	power6 = options("0.1", "0.1 W", "0.2", "0.2 W", "0.5", "0.5 W", "1", "1 W", "2", "2 W", "5", "5 W")
-	power5 = power6[:5]
-	nrBoth = options("off", "Off", "rx", "Receive", "tx", "Microphone", "both", "Both")
-	nrMic  = options("off", "Off", "tx", "Microphone")
-	dim    = options("0", "Never", "10", "10 s", "15", "15 s", "30", "30 s", "60", "1 min", "120", "2 min", "300", "5 min")
+	// TETRA: level 2 is the top of the PA's linear range, 1.2 W (as the
+	// radio's menu shows it)
+	powerTetra = options("0.1", "0.1 W", "0.2", "0.2 W", "0.5", "0.5 W", "1", "1 W", "2", "1.2 W")
+	// SSB: the peak envelope power measured at each level (the radio's menu)
+	powerSSB = options("0.1", "0.2 W PEP", "0.2", "0.4 W PEP", "0.5", "1 W PEP", "1", "2 W PEP", "2", "2.5 W PEP")
+	nrBoth   = options("off", "Off", "rx", "Receive", "tx", "Microphone", "both", "Both")
+	nrMic    = options("off", "Off", "tx", "Microphone")
+	dim      = options("0", "Never", "10", "10 s", "15", "15 s", "30", "30 s", "60", "1 min", "120", "2 min", "300", "5 min")
 )
 
 // Fields is the list of all known settings. The limits are those of
@@ -84,7 +88,7 @@ func makeFields() []Field {
 
 		field("SSB", s+"ssb.low_cut", "Audio from", "int").limits(100, 3300).step(50).unit("Hz"),
 		field("SSB", s+"ssb.high_cut", "Audio to", "int").limits(300, 3500).step(50).unit("Hz").help("At least 200 Hz above the lower edge"),
-		field("SSB", s+"ssb.tx_power", "Transmit power", "").choice(power5),
+		field("SSB", s+"ssb.tx_power", "Transmit power", "").choice(powerSSB),
 
 		field("M17", s+"m17.tx_power", "Transmit power", "").choice(power6),
 		field("M17", s+"m17.fargan", "FARGAN voice", "bool").help("Neural speech decoder"),
@@ -94,7 +98,7 @@ func makeFields() []Field {
 		field("TETRA", "tetra.colour_code", "Colour code", "int").limits(0, 63),
 		field("TETRA", "tetra.gssi", "Talkgroup (GSSI)", "int").limits(0, 16777215),
 		field("TETRA", "tetra.timeslot", "Speech timeslot", "int").limits(2, 4),
-		field("TETRA", "tetra.tx_power", "Transmit power", "").choice(power5),
+		field("TETRA", "tetra.tx_power", "Transmit power", "").choice(powerTetra),
 
 		field("Noise reduction", s+"noise_reduction.nr_fm", "FM", "").choice(nrBoth),
 		field("Noise reduction", s+"noise_reduction.nr_ssb", "SSB", "").choice(nrBoth),
@@ -108,7 +112,7 @@ func makeFields() []Field {
 		field("Display & keys", s+"display.on_rx", "On while receiving", "bool").group("Display"),
 		field("Display & keys", s+"keyboard.backlight", "Light", "bool").group("Keypad").help("Goes on and off with the display"),
 		field("Display & keys", s+"keyboard.brightness", "Brightness", "int").limits(0, 255).group("Keypad"),
-		field("Display & keys", s+"keyboard.timeout", "Turn off after", "int").limits(0, 3600).unit("s").group("Keypad"),
+		field("Display & keys", s+"keyboard.timeout", "Turn off after", "").choice(dim).group("Keypad"),
 
 		field("Position", s+"gnss.enabled", "GNSS receiver", "bool").help("Off: it stays in standby"),
 		field("Position", s+"qth.locator", "Locator", "text").maxLen(8).help("4, 6 or 8 characters. Fills in latitude and longitude"),
