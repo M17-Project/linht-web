@@ -200,7 +200,9 @@ func (s *Services) logs(w http.ResponseWriter, r *http.Request) {
 	// ends with the request
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "journalctl", "--unit="+unit, "--lines="+strconv.Itoa(lines), "--follow",
+	// Without a clock each start of the radio begins at the same time, and the
+	// lines of earlier ones would come last.
+	cmd := exec.CommandContext(ctx, "journalctl", "--unit="+unit, "--boot", "--lines="+strconv.Itoa(lines), "--follow",
 		"--output=json", "--output-fields=MESSAGE,PRIORITY", "--no-pager")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr

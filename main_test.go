@@ -437,7 +437,7 @@ func TestServices(t *testing.T) {
 		}
 		text += string(buf[:n])
 	}
-	if !strings.Contains(text, "line 5") || strings.Contains(text, "line 6") || !strings.Contains(text, "Not UTF-8: \uFFFD!") {
+	if !strings.Contains(text, "line 5") || strings.Contains(text, "line 6") || strings.Contains(text, "earlier boot") || !strings.Contains(text, "Not UTF-8: \uFFFD!") {
 		t.Errorf("log is %q", text)
 	}
 	children := func() bool { return exec.Command("pgrep", "-P", strconv.Itoa(s.cmd.Process.Pid)).Run() == nil }

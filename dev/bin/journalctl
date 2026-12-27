@@ -1,8 +1,9 @@
 #!/bin/sh
 # Stands in for journalctl: a few old lines, then one every two seconds.
-for a in "$@"; do case $a in --unit=*) unit=${a#--unit=} ;; --lines=*) lines=${a#--lines=} ;; esac; done
+for a in "$@"; do case $a in --unit=*) unit=${a#--unit=} ;; --lines=*) lines=${a#--lines=} ;; --boot) boot=1 ;; esac; done
 line() { printf '{"__REALTIME_TIMESTAMP":"%s","PRIORITY":"%s","MESSAGE":%s}\n' "$1" "$2" "$3"; }
 now=$(date +%s)
+[ -n "$boot" ] || line "$((now + 9999))000000" 6 '"from an earlier boot"'
 i=${lines:-10}
 while [ "$i" -gt 0 ]; do
 	p=6
