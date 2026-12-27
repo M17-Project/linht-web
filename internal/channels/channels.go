@@ -54,7 +54,8 @@ type Mode struct {
 }
 
 // Modes in the order of the menu. DAPNET has one frequency and no channels.
-// RS41 (radiosondes) and FT8 (FT8, FT4 and WSPR) only receive.
+// RS41 (radiosondes), FT8 (FT8, FT4 and WSPR), APRS and the signalling of
+// DMR, YSF, D-STAR, NXDN and dPMR only receive.
 // Encryption is not part of a channel: the menu asks before it is switched on.
 var Modes = func() []Mode {
 	f := settings.For
@@ -62,21 +63,33 @@ var Modes = func() []Mode {
 	ssb := f("tx_power", "settings.ssb.tx_power")
 	mcc, mnc, gssi := f("mcc", "tetra.mcc"), f("mnc", "tetra.mnc"), f("gssi", "tetra.gssi")
 	tetra := f("tx_power", "tetra.tx_power")
+	// noise reduction, as in the settings: each kind of mode its own
+	nr := func(kind string) settings.Field {
+		n := f("nr", "settings.noise_reduction.nr_"+kind)
+		n.Label = "Noise reduction" // in the settings the label is the mode
+		return n
+	}
 	return []Mode{
 		{"fm", "FM", false, []settings.Field{f("bw", "settings.fm.bw"), f("squelch", "settings.fm.squelch"),
-			f("rx_tone", "settings.fm.rx_tone"), f("tx_tone", "settings.fm.tx_tone"), f("tx_power", "settings.fm.tx_power")}},
-		{"am", "AM", true, []settings.Field{low, high}},
-		{"usb", "USB", false, []settings.Field{low, high, ssb}},
-		{"lsb", "LSB", false, []settings.Field{low, high, ssb}},
+			f("rx_tone", "settings.fm.rx_tone"), f("tx_tone", "settings.fm.tx_tone"), f("tx_power", "settings.fm.tx_power"), nr("fm")}},
+		{"am", "AM", true, []settings.Field{low, high, nr("ssb")}},
+		{"usb", "USB", false, []settings.Field{low, high, ssb, nr("ssb")}},
+		{"lsb", "LSB", false, []settings.Field{low, high, ssb, nr("ssb")}},
 		{"m17", "M17", false, []settings.Field{f("dst", "channels.vfo_0.extra.dst"), f("can", "channels.vfo_0.extra.can"),
-			f("meta", "channels.vfo_0.extra.meta"), f("tx_power", "settings.m17.tx_power")}},
-		{"dmo", "TETRA DMO", false, []settings.Field{mcc, mnc, gssi, tetra}},
+			f("meta", "channels.vfo_0.extra.meta"), f("tx_power", "settings.m17.tx_power"), nr("m17"), f("fargan", "settings.m17.fargan")}},
+		{"dmo", "TETRA DMO", false, []settings.Field{mcc, mnc, gssi, tetra, nr("tetra")}},
 		{"tetra", "TETRA TMO", false, []settings.Field{mcc, mnc, f("colour_code", "tetra.colour_code"), gssi,
-			f("timeslot", "tetra.timeslot"), tetra}},
-		{"rade", "RADE2", false, []settings.Field{ssb}},
+			f("timeslot", "tetra.timeslot"), tetra, nr("tetra")}},
+		{"rade", "RADE2", false, []settings.Field{ssb, nr("rade")}},
 		{"rs41", "RS41", true, []settings.Field{}},
 		{"ft8", "FT8", true, []settings.Field{{Path: "sub", Label: "Submode", Type: "choice",
 			Options: []settings.Option{{Value: "ft8", Label: "FT8"}, {Value: "ft4", Label: "FT4"}, {Value: "wspr", Label: "WSPR"}}}}},
+		{"aprs", "APRS", true, []settings.Field{}},
+		{"dmr", "DMR", true, []settings.Field{}},
+		{"ysf", "YSF", true, []settings.Field{}},
+		{"dstar", "D-STAR", true, []settings.Field{}},
+		{"nxdn", "NXDN", true, []settings.Field{}},
+		{"dpmr", "dPMR", true, []settings.Field{}},
 	}
 }()
 

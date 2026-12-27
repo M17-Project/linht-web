@@ -114,7 +114,7 @@ func TestCheck(t *testing.T) {
 		"group":    func(c *Channel) { c.Group = strings.Repeat("x", 21) },
 		"rx_freq":  func(c *Channel) { c.Rx = 145_500_000 },
 		"tx_freq":  func(c *Channel) { c.Tx = tx(145_500_000) },
-		"mode":     func(c *Channel) { c.Mode = "dmr" },
+		"mode":     func(c *Channel) { c.Mode = "p25" },
 		"rx_tone":  func(c *Channel) { c.Extra = map[string]string{"rx_tone": "D162X"} },
 		"tx_tone":  func(c *Channel) { c.Extra = map[string]string{"tx_tone": "D163N"} }, // no standard code
 		"tx_power": func(c *Channel) { c.Mode, c.Extra = "usb", map[string]string{"tx_power": "5"} },
@@ -131,8 +131,8 @@ func TestCheck(t *testing.T) {
 }
 
 func TestReceiveOnlyModes(t *testing.T) {
-	// RS41 and FT8 only receive: a TX frequency goes
-	for _, m := range []string{"rs41", "ft8"} {
+	// RS41, FT8, APRS and the digital voice modes only receive: a TX frequency goes
+	for _, m := range []string{"rs41", "ft8", "aprs", "dmr", "ysf", "dstar", "nxdn", "dpmr"} {
 		c := Channel{Name: "A", Mode: m, Rx: 403_000_000, Tx: tx(433_000_000)}
 		if list := c.check(); len(list) != 0 || c.Tx != nil {
 			t.Errorf("%s: %v, tx %v", m, list, c.Tx)

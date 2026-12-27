@@ -107,7 +107,7 @@ func TestChannels(t *testing.T) {
 	}
 	file, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	more := string(file) + ",VHF,fm,145.5\n,Bad,dmr,433.5\n"
+	more := string(file) + ",VHF,fm,145.5\n,Bad,p25,433.5\n"
 	r := s.want(200, "POST", "/api/channels/import?mode=check", more)
 	if r["channels"] != 2.0 || len(r["skipped"].([]any)) != 2 || r["format"] != "linht" || s.names() != "C2 B2" {
 		t.Error("check says", r)
