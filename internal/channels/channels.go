@@ -41,8 +41,8 @@ BEGIN UPDATE channels SET rev = old.rev + 1 WHERE id = old.id; END;`
 const (
 	maxName  = 20 // what fits on the display
 	maxCount = 5000
-	minFreq  = 400_000_000
-	maxFreq  = 510_000_000
+	minFreq  = 356_000_000 // the receiver of the radio (the SX1255 PLL locks down to 356 MHz)
+	maxFreq  = 511_999_969 // the top of the SX1255 frequency register (2^24 - 1) * 32 MHz / 2^20
 )
 
 // Mode is a radio mode of linht-menu that can have channels.
@@ -54,6 +54,7 @@ type Mode struct {
 }
 
 // Modes in the order of the menu. DAPNET has one frequency and no channels.
+// RS41 (radiosondes) and FT8 (FT8, FT4 and WSPR) only receive.
 // Encryption is not part of a channel: the menu asks before it is switched on.
 var Modes = func() []Mode {
 	f := settings.For
@@ -73,6 +74,9 @@ var Modes = func() []Mode {
 		{"tetra", "TETRA TMO", false, []settings.Field{mcc, mnc, f("colour_code", "tetra.colour_code"), gssi,
 			f("timeslot", "tetra.timeslot"), tetra}},
 		{"rade", "RADE2", false, []settings.Field{ssb}},
+		{"rs41", "RS41", true, []settings.Field{}},
+		{"ft8", "FT8", true, []settings.Field{{Path: "sub", Label: "Submode", Type: "choice",
+			Options: []settings.Option{{Value: "ft8", Label: "FT8"}, {Value: "ft4", Label: "FT4"}, {Value: "wspr", Label: "WSPR"}}}}},
 	}
 }()
 
@@ -124,13 +128,13 @@ func (c *Channel) check() []Problem {
 		wrong("name", "is needed")
 	}
 	if c.Rx < minFreq || c.Rx > maxFreq {
-		wrong("rx_freq", "must be from 400 to 510 MHz")
+		wrong("rx_freq", "must be from 356 to 512 MHz")
 	}
 	if c.Tx != nil && *c.Tx == c.Rx {
 		c.Tx = nil
 	}
 	if c.Tx != nil && *c.Tx != 0 && (*c.Tx < minFreq || *c.Tx > maxFreq) {
-		wrong("tx_freq", "must be from 400 to 510 MHz")
+		wrong("tx_freq", "must be from 356 to 512 MHz")
 	}
 	m := mode(c.Mode)
 	if m == nil {

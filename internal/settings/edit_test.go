@@ -153,7 +153,7 @@ func TestInvalidValues(t *testing.T) {
 		"settings.gnss.enabled":     {"yes", "1", ""},
 		"settings.qth.locator":      {"XX", "ZZ00"},
 		"settings.ssb.low_cut":      {"2900"},
-		"channels.vfo_0.rx_freq":    {"399999999", "511000000", "433475000.5"},
+		"channels.vfo_0.rx_freq":    {"355999999", "512000000", "433475000.5"}, // 356 MHz to the register top
 		"settings.no_such_setting":  {"1"},
 	} {
 		for _, v := range values {

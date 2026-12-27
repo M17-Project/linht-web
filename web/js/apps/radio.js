@@ -84,7 +84,7 @@ export default function create(root, { visible }) {
     h('div', { class: 'card radio-head' }, summary, take), problem,
     h('div', { class: 'radio-grid' },
       h('section', { class: 'card' }, h('h2', null, 'Mode'), mode, row('Receiver', parts.rx), row('Transmitter', parts.tx), row('Driver', parts.pa), row('Antenna to', antenna), row('Locked', locks), h('div', { class: 'actions' }, reset, safe)),
-      h('section', { class: 'card' }, h('h2', null, 'Frequency'), freq.rx.row, freq.tx.row, h('p', { class: 'muted' }, '400 to 510 MHz')),
+      h('section', { class: 'card' }, h('h2', null, 'Frequency'), freq.rx.row, freq.tx.row, h('p', { class: 'muted' }, '356 to 512 MHz')),
       h('section', { class: 'card' }, h('h2', null, 'Gain'), row('LNA', gains.lna), row('PGA', gains.pga), row('TX DAC', gains.dac), row('TX mixer', gains.mixer)),
       h('section', { class: 'card' }, h('h2', null, 'Attenuators'), att.map(a => a.row))),
     h('section', { class: 'card' }, h('h2', null, 'Registers of the SX1255'), h('div', { class: 'table-wrap' }, registers)))

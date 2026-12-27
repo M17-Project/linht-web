@@ -174,8 +174,9 @@ func makeFields() []Field {
 		p := "channels." + v.key + "."
 		for _, c := range []Field{
 			field("", p+"active", "Active", "bool"),
-			field("", p+"rx_freq", "Receive frequency", "int").limits(400e6, 510e6).scale(1e6).unit("MHz").step(0.0125),
-			field("", p+"tx_freq", "Transmit frequency", "int").limits(400e6, 510e6).scale(1e6).unit("MHz").step(0.0125),
+			// the receiver: 356 MHz to the top of the SX1255 frequency register
+			field("", p+"rx_freq", "Receive frequency", "int").limits(356e6, 511_999_969).scale(1e6).unit("MHz").step(0.0125),
+			field("", p+"tx_freq", "Transmit frequency", "int").limits(356e6, 511_999_969).scale(1e6).unit("MHz").step(0.0125),
 			field("", p+"bw", "Bandwidth", "number").limits(1e3, 500e3).scale(1e3).unit("kHz"),
 			field("", p+"tx_sust", "Transmit hold time", "int").limits(0, 10000).unit("ms"),
 			field("", p+"fg", "Program", "text").help("Radio program or GNU Radio flowgraph"),

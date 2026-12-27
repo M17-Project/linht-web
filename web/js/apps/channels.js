@@ -199,7 +199,7 @@ export default function create(root) {
         d.rx_freq = moved
         offset(); check(); touch()
       })
-      fill(transmit, line('rx_freq', 'Receive', '400 to 510 MHz', rx),
+      fill(transmit, line('rx_freq', 'Receive', '356 to 512 MHz', rx),
         !m().rx_only && line('tx_how', 'Transmit', '', h('div', { class: 'segments' }, kinds.map(([id, name]) =>
           h('button', { type: 'button', class: id === how ? 'active' : '', 'aria-pressed': String(id === how), onclick: () => { how = id; touch(); frequencies() } }, name)))),
         !m().rx_only && how === 'other' && [line('tx_freq', 'Transmit frequency', '', txIn), line('shift', 'Shift', 'Minus: transmits below', shiftIn)], warn)

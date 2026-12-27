@@ -120,11 +120,36 @@ func TestCheck(t *testing.T) {
 		"tx_power": func(c *Channel) { c.Mode, c.Extra = "usb", map[string]string{"tx_power": "5"} },
 		"high_cut": func(c *Channel) { c.Mode, c.Extra = "am", map[string]string{"low_cut": "300", "high_cut": "450"} },
 		"can":      func(c *Channel) { c.Mode, c.Extra = "m17", map[string]string{"can": "16"} },
+		"sub":      func(c *Channel) { c.Mode, c.Extra = "ft8", map[string]string{"sub": "jt65"} },
 	} {
 		c := ok
 		change(&c)
 		if list := c.check(); len(list) == 0 || list[0].Path != path {
 			t.Errorf("%s: got %v", path, list)
 		}
+	}
+}
+
+func TestReceiveOnlyModes(t *testing.T) {
+	// RS41 and FT8 only receive: a TX frequency goes
+	for _, m := range []string{"rs41", "ft8"} {
+		c := Channel{Name: "A", Mode: m, Rx: 403_000_000, Tx: tx(433_000_000)}
+		if list := c.check(); len(list) != 0 || c.Tx != nil {
+			t.Errorf("%s: %v, tx %v", m, list, c.Tx)
+		}
+	}
+	// FT8 keeps its submode
+	c := Channel{Name: "W", Mode: "ft8", Rx: 432_300_000, Extra: map[string]string{"sub": "wspr"}}
+	if list := c.check(); len(list) != 0 || c.Extra["sub"] != "wspr" {
+		t.Errorf("ft8 wspr: %v %v", list, c.Extra)
+	}
+	// the receiver goes down to 356 MHz (TETRA networks at 380 to 400 MHz), not below
+	c = Channel{Name: "T", Mode: "tetra", Rx: 380_012_500}
+	if list := c.check(); len(list) != 0 {
+		t.Errorf("380 MHz: %v", list)
+	}
+	c = Channel{Name: "L", Mode: "fm", Rx: 355_000_000}
+	if list := c.check(); len(list) == 0 || list[0].Path != "rx_freq" {
+		t.Errorf("355 MHz: %v", list)
 	}
 }

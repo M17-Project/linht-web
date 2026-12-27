@@ -578,8 +578,10 @@ func TestRadio(t *testing.T) {
 	if st := ok(m{"cmd": "write", "address": 0x10, "value": 0x0A}); st["chip"].(m)["registers"].([]any)[0x10].(m)["value"] != 10.0 {
 		t.Errorf("chip is %v", st)
 	}
+	ok(m{"cmd": "freq", "name": "rx", "value": 380e6})         // down to 356 MHz (TETRA networks)
+	ok(m{"cmd": "freq", "name": "rx", "value": 511_999_969.0}) // up to the top of the register
 	for _, bad := range []m{
-		{"cmd": "freq", "name": "rx", "value": 399e6}, {"cmd": "freq", "name": "tx", "value": 511e6}, {"cmd": "gain", "name": "lna", "value": 47},
+		{"cmd": "freq", "name": "rx", "value": 355e6}, {"cmd": "freq", "name": "tx", "value": 512e6}, {"cmd": "gain", "name": "lna", "value": 47},
 		{"cmd": "gain", "name": "pga", "value": 31}, {"cmd": "gain", "name": "mixer", "value": -8}, {"cmd": "gain", "name": "x", "value": 0},
 		{"cmd": "attenuate", "name": "1", "value": 32}, {"cmd": "attenuate", "name": "1", "value": 0.3}, {"cmd": "attenuate", "name": "3", "value": 1},
 		{"cmd": "write", "address": 0x07, "value": 1}, {"cmd": "write", "address": 0x14, "value": 1}, {"cmd": "write", "address": 0x10, "value": 256},

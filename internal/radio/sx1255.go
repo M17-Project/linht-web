@@ -26,9 +26,9 @@ const (
 )
 
 const (
-	crystal = 32e6 // Hz
-	minFreq = 400e6
-	maxFreq = 510e6
+	crystal = 32e6        // Hz
+	minFreq = 356e6       // the PLL locks down to 356 MHz
+	maxFreq = 511_999_969 // the top of the frequency register, (2^24 - 1) * 32 MHz / 2^20
 )
 
 var registerNames = [regLast + 1]string{
@@ -127,7 +127,7 @@ func readChip(hw Hardware) (*Chip, error) {
 
 func setFreq(hw Hardware, first byte, hz float64) error {
 	if !(hz >= minFreq && hz <= maxFreq) {
-		return fmt.Errorf("the frequency must be from %d to %d MHz", int(minFreq/1e6), int(maxFreq/1e6))
+		return fmt.Errorf("the frequency must be from 356 to 512 MHz")
 	}
 	v := uint32(math.Round(hz * (1 << 20) / crystal))
 	for i, b := range []byte{byte(v >> 16), byte(v >> 8), byte(v)} {
