@@ -48,7 +48,7 @@ func Fail(w http.ResponseWriter, r *http.Request, err error) {
 	if !errors.As(err, &e) {
 		e = &Err{Code: http.StatusInternalServerError, Msg: err.Error()}
 	}
-	if e.Code >= 500 {
+	if e.Code >= 500 && r.Context().Err() == nil { // not when the browser is gone
 		slog.Error("request failed", "method", r.Method, "path", r.URL.Path, "error", e.Msg)
 	}
 	send(w, e.Code, struct {
