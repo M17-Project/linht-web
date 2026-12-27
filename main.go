@@ -65,7 +65,7 @@ func run(listen, hosts, settingsFile, updateDir, dataDir, runDir, shell, dev str
 	}
 	updater.Busy = func() string {
 		if rf.Held() {
-			return "The radio is taken over. Release it in the Radio app first"
+			return "The radio is taken over. Release it in the SX1255 app first"
 		}
 		return ""
 	}

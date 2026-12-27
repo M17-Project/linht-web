@@ -95,7 +95,7 @@ func (r *Radio) Deny(unit, action string) error {
 	}
 	for _, u := range owners {
 		if u == unit {
-			return web.Errorf(http.StatusConflict, "The radio is taken over. Release it in the Radio app first")
+			return web.Errorf(http.StatusConflict, "The radio is taken over. Release it in the SX1255 app first")
 		}
 	}
 	return nil

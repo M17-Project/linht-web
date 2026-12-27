@@ -337,6 +337,7 @@ const tests = {
     const p = await browser.page(390, 844, true)
     await p.goto(base)
     await p.until('document.querySelector("#online").className === "ok"')
+    await shot(p, 'phone-apps')
     for (const id of ['radio', 'channels', 'contacts', 'settings', 'services', 'terminal', 'files', 'update', 'system']) {
       await open(p, id)
       await sleep(400)
@@ -388,7 +389,7 @@ const tests = {
     for (const t of await p.eval('Object.keys(linhtTheme.themes)')) {
       await p.eval(`linhtTheme.choose('${t}')`)
       for (const id of all) {
-        await p.click('#tasks button', id[0].toUpperCase() + id.slice(1))
+        await p.click('#tasks button', id === 'radio' ? 'SX1255' : id[0].toUpperCase() + id.slice(1))
         bad.push(...(await p.eval(contrast)).map(x => `${t}, ${id}: ${x}`))
       }
       await shot(p, 'theme-' + t)

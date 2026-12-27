@@ -6,11 +6,11 @@ The web interface of the LinHT radio, for computers and phones. Connect the radi
 
 | App | |
 |---|---|
-| **Radio** | Shows the SX1255 transceiver. After "Take over radio" it can be changed: mode, frequencies, gains, attenuators, registers |
 | **Channels** | The channel list of the radio: FM, AM, SSB, M17, TETRA and RADE. Imports and exports CSV files, also those of CHIRP |
 | **Contacts** | Your own contacts, and the list of [RadioID](https://radioid.net) after you have downloaded it there. What you enter yourself goes before it |
 | **Settings** | Edits `settings.yaml`, without touching its comments or what the radio has changed meanwhile |
 | **Services** | Starts, stops and restarts the `linht-*` services and shows their logs |
+| **SX1255** | Shows the transceiver chip. After "Take over radio" it can be changed: mode, frequencies, gains, attenuators, registers |
 | **Terminal** | Root shells |
 | **Files** | Upload, download, rename and delete |
 | **Update** | Installs a new system into the slot that is not running |

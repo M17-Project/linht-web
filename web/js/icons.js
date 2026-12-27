@@ -30,11 +30,11 @@ const paths = {
 }
 
 export const apps = {
-  radio: { title: 'Radio', group: 'Radio', size: [880, 660] },
   channels: { title: 'Channels', group: 'Radio', size: [880, 640] },
   contacts: { title: 'Contacts', group: 'Radio', size: [760, 640] },
   settings: { title: 'Settings', group: 'Tools', size: [860, 620] },
   services: { title: 'Services', group: 'Tools', size: [860, 620] },
+  radio: { title: 'SX1255', group: 'Tools', size: [880, 660] },
   terminal: { title: 'Terminal', group: 'Tools', size: [860, 555] },
   files: { title: 'Files', group: 'Tools', size: [820, 600] },
   update: { title: 'Update', group: 'Tools', size: [680, 560] },
