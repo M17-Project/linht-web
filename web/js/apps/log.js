@@ -128,4 +128,8 @@ export default function create(root) {
   }
 
   load()
+  // the window: shown again, the list again (linht-menu adds rows meanwhile)
+  return {
+    visible: on => { if (on && root.querySelector('.file-list')) load() },
+  }
 }
