@@ -34,7 +34,7 @@ fi
 bin="${LINHT_WEB:-}"
 if [ -z "$bin" ]; then
 	bin="$LINHT_FAKE/linht-web"
-	go build -o "$bin" .
+	CGO_ENABLED=0 go build -o "$bin" .
 	set -- "${1:-8080}" -dev web
 else
 	set -- "${1:-8080}"
