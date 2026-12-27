@@ -20,6 +20,7 @@ import (
 	"linht-web/internal/channels"
 	"linht-web/internal/contacts"
 	"linht-web/internal/files"
+	"linht-web/internal/logbook"
 	"linht-web/internal/radio"
 	"linht-web/internal/settings"
 	"linht-web/internal/system"
@@ -38,18 +39,19 @@ func main() {
 	settingsFile := flag.String("settings", "/usr/share/linht/settings.yaml", "settings of the radio")
 	updateDir := flag.String("update-dir", "/home/.linht-update", "folder for system updates")
 	dataDir := flag.String("data-dir", "/var/lib/linht", "folder of the channels and contacts")
+	logFile := flag.String("log-file", "/home/log/log.db", "the LOG of linht-menu")
 	runDir := flag.String("run-dir", "/run", "folder for what is forgotten when the radio restarts")
 	shell := flag.String("shell", "/bin/bash", "shell of the terminal")
 	dev := flag.String("dev", "", "serve the page from this folder, to work on it")
 	fake := flag.Bool("fake-radio", false, "use a simulated radio chip")
 	flag.Parse()
-	if err := run(*listen, *hosts, *settingsFile, *updateDir, *dataDir, *runDir, *shell, *dev, *fake); err != nil {
+	if err := run(*listen, *hosts, *settingsFile, *updateDir, *dataDir, *logFile, *runDir, *shell, *dev, *fake); err != nil {
 		slog.Error("linht-web ends", "error", err)
 		os.Exit(1)
 	}
 }
 
-func run(listen, hosts, settingsFile, updateDir, dataDir, runDir, shell, dev string, fake bool) error {
+func run(listen, hosts, settingsFile, updateDir, dataDir, logFile, runDir, shell, dev string, fake bool) error {
 	hostname, _ := os.Hostname()
 	store := &settings.Store{Path: settingsFile}
 	updater := &update.Updater{Dir: updateDir, Command: "linht-update"}
@@ -77,9 +79,12 @@ func run(listen, hosts, settingsFile, updateDir, dataDir, runDir, shell, dev str
 		Slot:     updater.Slot,
 	}
 
+	logbook := logbook.New(logFile)
+	logbook.Callsign = func() string { return store.Get("settings.callsign") }
+
 	mux := http.NewServeMux()
 	for _, add := range []func(*http.ServeMux){store.Routes, updater.Routes, rf.Routes, services.Routes, sys.Routes,
-		channels.New(dataDir + "/channels.db").Routes, contacts.New(dataDir).Routes,
+		channels.New(dataDir + "/channels.db").Routes, contacts.New(dataDir).Routes, logbook.Routes,
 		(&term.Terminals{Shell: shell}).Routes, files.Routes} {
 		add(mux)
 	}

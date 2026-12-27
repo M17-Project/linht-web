@@ -11,6 +11,10 @@
   <path fill="currentColor" fill-rule="evenodd" d="M2 2h28v20H2zm2 2v16h24V4zm15 4h7v2h-7zm0 4h7v2h-7z"/>
   <path fill="var(--gold,#ffc800)" d="M9 6h5v5H9zm-2 7h9v4H7z"/>
  </symbol>
+ <symbol id="log" viewBox="0 0 32 24">
+  <path fill="currentColor" fill-rule="evenodd" d="M7 1h18v22H7zm2 2v18h14V3z"/>
+  <path fill="var(--gold,#ffc800)" d="M11 6h10v2H11zm0 4h10v2H11zm0 4h10v2H11zm0 4h6v2h-6z"/>
+ </symbol>
  <symbol id="settings" viewBox="0 0 32 24">
   <path fill="currentColor" d="M3 4h26v2H3zm0 7h26v2H3zm0 7h26v2H3z"/>
   <path fill="var(--gold,#ffc800)" d="M9 2h4v6H9zm11 7h4v6h-4zm-8 7h4v6h-4z"/>

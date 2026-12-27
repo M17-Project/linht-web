@@ -4,6 +4,7 @@ const paths = {
   radio: 'M7 23 53 5M10 22H54Q60 22 60 28V50Q60 56 54 56H10Q4 56 4 50V28Q4 22 10 22M12 32H31M12 39H31M12 46H31M47 32a7 7 0 1 1 0 14 7 7 0 1 1 0-14',
   channels: 'M8 14h5M22 14H57M8 32h5M22 32H57M8 50h5M22 50H57',
   contacts: 'M32 7a11 11 0 1 1 0 22 11 11 0 1 1 0-22M9 56Q10 38 32 38T55 56Z',
+  log: 'M14 6H50V58H14ZM22 18H42M22 28H42M22 38H42M22 48H34',
   settings: 'M26 4h12l2 7 5 2 7-3 7 9-5 6 1 5 6 4-3 11-8-1-4 5 1 7-10 5-5-6h-5l-6 5-9-6 2-7-4-5-7-1-1-11 7-3 1-5-4-6 8-8 7 4 5-2ZM32 21a11 11 0 1 1 0 22 11 11 0 1 1 0-22',
   services: 'M12 8H52Q57 8 57 13V21Q57 26 52 26H12Q7 26 7 21V13Q7 8 12 8M12 38H52Q57 38 57 43V51Q57 56 52 56H12Q7 56 7 51V43Q7 38 12 38M17 17h.4M17 47h.4M29 17H47M29 47H47',
   terminal: 'M9 10H55Q60 10 60 15V49Q60 54 55 54H9Q4 54 4 49V15Q4 10 9 10M15 23l10 9-10 9M32 41h15',
@@ -32,6 +33,7 @@ const paths = {
 export const apps = {
   channels: { title: 'Channels', group: 'Radio', size: [880, 640] },
   contacts: { title: 'Contacts', group: 'Radio', size: [760, 640] },
+  log: { title: 'Log', group: 'Radio', size: [820, 640] },
   settings: { title: 'Settings', group: 'Tools', size: [860, 620] },
   services: { title: 'Services', group: 'Tools', size: [860, 620] },
   radio: { title: 'SX1255', group: 'Tools', size: [880, 660] },

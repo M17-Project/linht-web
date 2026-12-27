@@ -42,4 +42,4 @@ fi
 port=$1
 shift
 exec "$bin" -listen "127.0.0.1:$port" -fake-radio -settings "$LINHT_FAKE/settings.yaml" \
-	-update-dir "$LINHT_FAKE/update" -run-dir "$LINHT_FAKE" -data-dir "$LINHT_FAKE/data" -shell "$(command -v bash)" "$@"
+	-update-dir "$LINHT_FAKE/update" -run-dir "$LINHT_FAKE" -data-dir "$LINHT_FAKE/data" -log-file "$LINHT_FAKE/data/log.db" -shell "$(command -v bash)" "$@"

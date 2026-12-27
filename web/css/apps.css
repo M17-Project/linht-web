@@ -127,11 +127,11 @@
 .about { padding: 0 2px }
 
 /* Channels and Contacts */
-:is(.channels-app, .contacts-app) { gap: 10px }
-:is(.channels-app, .contacts-app) > .section-page { padding: 0; min-height: 0 }
-:is(.channels-app, .contacts-app) > .save-bar { margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad)) }
-:is(.channels-app, .contacts-app) > .tools:first-child { flex-wrap: nowrap }
-:is(.channels-app, .contacts-app) input[type=search] { flex: 1 1 180px; min-width: 0; max-width: 320px }
+:is(.channels-app, .contacts-app, .log-app) { gap: 10px }
+:is(.channels-app, .contacts-app, .log-app) > .section-page { padding: 0; min-height: 0 }
+:is(.channels-app, .contacts-app, .log-app) > .save-bar { margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad)) }
+:is(.channels-app, .contacts-app, .log-app) > .tools:first-child { flex-wrap: nowrap }
+:is(.channels-app, .contacts-app, .log-app) input[type=search] { flex: 1 1 180px; min-width: 0; max-width: 320px }
 .contacts-app input[type=search] { max-width: none }
 .chip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
 .section-page > p { flex: none }
@@ -154,6 +154,13 @@
 .contact strong { flex: none; width: 7.5em }
 .contact .name { flex: 1 1 0 }
 .contact .num { flex: none; color: var(--dim) }
+/* Log */
+.log-row .when { flex: none; width: 7.5em; color: var(--dim) }
+.log-row .mode { flex: none; width: 6.4em; color: var(--accent) }
+.log-row .name { flex: 1 1 0 }
+.log-row .sent { color: var(--dim); font-weight: normal }
+.log-row .num { flex: none; color: var(--dim) }
+.log-value { overflow-wrap: anywhere; text-align: right }
 .setting > .segments { flex-wrap: wrap }
 .import { display: flex; flex-direction: column; gap: 10px }
 .import ul, dialog ul { max-height: 220px; overflow: auto; padding-left: 1.2em; font-size: .92em }
@@ -162,4 +169,5 @@
   .entry .name .narrow { display: block }
   .channel .freq { width: 6.5em }
   .contact strong { width: 6em }
+  .log-row .mode { display: none }
 }

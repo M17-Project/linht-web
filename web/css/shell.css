@@ -45,7 +45,9 @@ svg { width: 1.25em; height: 1.25em; flex: none }
 .tile:hover { border-color: var(--edge); background: color-mix(in srgb, var(--band) 55%, var(--panel)) }
 .tile .glyph { width: 64px; height: 48px }
 .tile .icon { width: 46px }
-#launcher .group:first-child .tile, #launcher .tile[data-open=settings] { grid-column: span 2 }
+/* Radio: its apps side by side in one row, as many columns as apps (3) */
+#launcher .group:first-child .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+#launcher .tile[data-open=settings] { grid-column: span 2 }
 #launcher .group:last-child { flex: 1.8 }
 .icon { display: inline-grid; place-items: center; flex: none; width: 1.55em; aspect-ratio: 1; color: var(--accent) }
 .icon svg { width: 78%; height: 78% }

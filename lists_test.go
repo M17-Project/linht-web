@@ -249,3 +249,81 @@ func TestContacts(t *testing.T) {
 		t.Error("names are", got)
 	}
 }
+
+func TestLog(t *testing.T) {
+	t.Parallel()
+	needSQLite(t)
+	s := start(t, "")
+	if got := s.want(200, "GET", "/api/log", nil); got["total"] != 0.0 || len(got["rows"].([]any)) != 0 {
+		t.Fatal("a log at first:", got)
+	}
+	// the table as linht-menu (log.c) makes it, rows as it writes them
+	os.MkdirAll(filepath.Join(s.fake, "data"), 0o755)
+	s.sql("log.db", `CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, dur INTEGER NOT NULL DEFAULT 0, mode TEXT NOT NULL, freq INTEGER, dir TEXT NOT NULL, src TEXT, dst TEXT, text TEXT, lat REAL, lon REAL, can INTEGER, kind TEXT, via TEXT, cell TEXT, chan TEXT, bad REAL);
+CREATE INDEX IF NOT EXISTS log_ts ON log (ts);
+INSERT INTO log (ts, dur, mode, freq, dir, src, dst, text, lat, lon, can, kind, via) VALUES (1800000000, 7, 'M17', 433475000, 'rx', 'L1GMA', 'ALL', 'it''s me', 52.1, 21.0, 3, 'voice', 'N0CALL B4LLS');
+INSERT INTO log (ts, dur, mode, freq, dir, src, dst, text, kind, cell, bad) VALUES (1800000100, 3, 'TETRA TMO', 433625000, 'rx', '1001', '9', '', 'group encrypted', '901-99 cc 7 la 77', 12.5);
+INSERT INTO log (ts, mode, freq, dir, src, dst, text) VALUES (1800000200, 'APRS', 437825000, 'rx', 'L1GMA-9', '', 'mobile');
+INSERT INTO log (ts, mode, freq, dir, src, dst, text) VALUES (1800000300, 'FT8', 432174000, 'rx', '', '', 'L1NHT B4LLS JO92  -12 dB 1500 Hz');`)
+
+	got := s.want(200, "GET", "/api/log", nil)
+	rows := got["rows"].([]any)
+	if got["total"] != 4.0 || len(rows) != 4 || got["more"] != false || fmt.Sprint(got["modes"]) != "[APRS FT8 M17 TETRA TMO]" {
+		t.Fatal("the log is", got)
+	}
+	if r := rows[0].(m); r["mode"] != "FT8" || r["lat"] != nil || r["can"] != nil {
+		t.Error("newest first, NULL as null:", r)
+	}
+	if r := rows[3].(m); r["src"] != "L1GMA" || r["can"] != 3.0 || r["via"] != "N0CALL B4LLS" || r["lat"] != 52.1 || r["dur"] != 7.0 {
+		t.Error("the M17 row is", r)
+	}
+	if r := rows[2].(m); r["cell"] != "901-99 cc 7 la 77" || r["bad"] != 12.5 {
+		t.Error("the TETRA row is", r)
+	}
+	count := func(q string) any { return s.want(200, "GET", "/api/log"+q, nil)["total"] }
+	if count("?mode=M17") != 1.0 || count("?q=l1gma") != 2.0 || count("?q=it%27s+me") != 1.0 || count("?from=1800000150") != 2.0 ||
+		count("?from=1800000050&to=1800000250") != 2.0 || count("?q=encrypted") != 1.0 {
+		t.Error("the filters do not find what they should")
+	}
+	s.want(400, "GET", "/api/log?from=yesterday", nil)
+
+	text := func(path string) string {
+		resp, err := http.Get(s.base + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		data, _ := io.ReadAll(resp.Body)
+		if resp.StatusCode != 200 {
+			t.Fatalf("%s: %d %s", path, resp.StatusCode, data)
+		}
+		return string(data)
+	}
+	if csv := text("/api/log/export?format=csv"); strings.Count(csv, "\n") != 5 || !strings.HasPrefix(strings.SplitN(csv, "\n", 3)[1], "2027-01-15T08:00:00Z,7,M17,") {
+		t.Error("the CSV is", csv)
+	}
+	// the M17 call and the FT8 reply to the own callsign (L1NHT in the settings)
+	if adif := text("/api/log/export?format=adif"); strings.Count(adif, "<EOR>") != 2 || !strings.Contains(adif, "<CALL:5>B4LLS") ||
+		!strings.Contains(adif, "<STATION_CALLSIGN:5>L1NHT") {
+		t.Error("the ADIF is", adif)
+	}
+	s.want(400, "GET", "/api/log/export?format=xml", nil)
+
+	// one row, then the rows of a filter, then all
+	s.want(200, "DELETE", "/api/log/"+fmt.Sprint(rows[0].(m)["id"]), nil)
+	if s.sql("log.db", "SELECT count(*) FROM log") != "3" {
+		t.Error("the row is not deleted")
+	}
+	if got := s.want(200, "DELETE", "/api/log?mode=APRS", nil); got["deleted"] != 1.0 {
+		t.Error("deleted", got)
+	}
+	s.want(400, "DELETE", "/api/log/x", nil)
+	if got := s.want(200, "DELETE", "/api/log", nil); got["deleted"] != 2.0 || s.sql("log.db", "SELECT count(*) FROM log") != "0" {
+		t.Error("the log is not empty", got)
+	}
+	// linht-menu still writes to it
+	s.sql("log.db", "INSERT INTO log (ts, mode, dir) VALUES (1, 'FM', 'rx')")
+	if count("") != 1.0 {
+		t.Error("the menu's row is not there")
+	}
+}
