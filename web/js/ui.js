@@ -80,6 +80,18 @@ export async function act(el, f) {
   }
 }
 
+// Lets the user choose a file, or null.
+export const choose = accept => new Promise(resolve => {
+  const el = h('input', { type: 'file', accept, onchange: () => resolve(el.files[0] ?? null), oncancel: () => resolve(null) })
+  el.click()
+})
+
+// Calls f only when nothing more came for ms.
+export function later(ms, f) {
+  let timer
+  return (...args) => { clearTimeout(timer); timer = setTimeout(f, ms, ...args) }
+}
+
 // Asks the user. Resolves to true or the text of the input, or to null.
 export function ask({ title, text, ok = 'OK', danger = false, value, label, body, check }) {
   return new Promise(resolve => {

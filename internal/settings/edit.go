@@ -176,7 +176,6 @@ func replace(data []byte, e *entry, text string) ([]byte, error) {
 
 var (
 	number = regexp.MustCompile(`^[-+]?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?$`)
-	tone   = regexp.MustCompile(`^(off|[0-9]{2,3}(\.[0-9])?|D[0-7]{3}[NI])$`)
 	grid   = regexp.MustCompile(`^([A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2}([0-9]{2})?)?)?$`)
 )
 
@@ -236,8 +235,6 @@ func check(e *entry, f *Field, value string) string {
 			return fmt.Sprintf("must not be longer than %d characters", f.MaxLen)
 		}
 		switch {
-		case strings.HasSuffix(e.path, "x_tone") && !tone.MatchString(value):
-			return "must be off, a CTCSS frequency (88.5) or a DCS code (D023N)"
 		case strings.HasSuffix(e.path, "qth.locator") && !grid.MatchString(value):
 			return "is not a locator, for example JN88 or JN88EF"
 		}

@@ -10,14 +10,15 @@ export class ApiError extends Error {
 export const query = o => '?' + new URLSearchParams(o)
 
 export async function api(method, path, body, timeout = method === 'GET' ? 15000 : 90000) {
+  const file = body instanceof Blob // sent as it is
   let r
   try {
     r = await fetch('/api/' + path, {
       method,
       cache: 'no-store',
       signal: AbortSignal.timeout(timeout),
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: body === undefined ? {} : { 'Content-Type': file ? 'application/octet-stream' : 'application/json' },
+      body: body === undefined || file ? body : JSON.stringify(body),
     })
   } catch (e) {
     throw new ApiError(e.name === 'TimeoutError' ? 'The radio takes too long to answer' : 'The radio does not answer', 0)
@@ -28,6 +29,14 @@ export async function api(method, path, body, timeout = method === 'GET' ? 15000
 }
 
 export const get = path => api('GET', path)
+
+// Saves a file of the radio on this computer.
+export function save(path) {
+  const a = document.createElement('a')
+  a.href = '/api/' + path
+  a.download = ''
+  a.click()
+}
 
 // Sends a file. progress gets the part that is sent, 0 to 1. The result has
 // cancel() and is a promise.

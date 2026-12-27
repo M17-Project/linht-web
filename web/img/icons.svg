@@ -3,6 +3,14 @@
   <path fill="currentColor" fill-rule="evenodd" d="M3 6h7V4h5V2h5V0h5v2h-5v2h-5v2h14v16H3zm2 2v12h22V8zm2 5h9v2H7zm0 4h9v2H7zm12 0v-4h2v-1h3v1h1v4h-1v1h-3v-1z"/>
   <path fill="var(--gold,#ffc800)" d="M7 9h18v2H7zm5-1h2v4h-2z"/>
  </symbol>
+ <symbol id="channels" viewBox="0 0 32 24">
+  <path fill="currentColor" d="M10 3h19v3H10zm0 7h19v3H10zm0 7h19v3H10z"/>
+  <path fill="var(--gold,#ffc800)" d="M3 3h4v3H3zm0 7h4v3H3zm0 7h4v3H3z"/>
+ </symbol>
+ <symbol id="contacts" viewBox="0 0 32 24">
+  <path fill="currentColor" fill-rule="evenodd" d="M2 2h28v20H2zm2 2v16h24V4zm15 4h7v2h-7zm0 4h7v2h-7z"/>
+  <path fill="var(--gold,#ffc800)" d="M9 6h5v5H9zm-2 7h9v4H7z"/>
+ </symbol>
  <symbol id="settings" viewBox="0 0 32 24">
   <path fill="currentColor" d="M3 4h26v2H3zm0 7h26v2H3zm0 7h26v2H3z"/>
   <path fill="var(--gold,#ffc800)" d="M9 2h4v6H9zm11 7h4v6h-4zm-8 7h4v6h-4z"/>

@@ -44,6 +44,7 @@ export async function launch() {
           if (method === 'Runtime.exceptionThrown') page.errors.push(p.exceptionDetails.exception?.description ?? p.exceptionDetails.text)
           if (method === 'Runtime.consoleAPICalled' && p.type === 'error') page.errors.push(p.args.map(a => a.description ?? a.value).join(' '))
           if (method === 'Log.entryAdded' && p.entry.level === 'error') page.errors.push(`${p.entry.text} ${p.entry.url ?? ''}`)
+          if (method === 'Page.fileChooserOpened') page.chooser?.(p.backendNodeId)
           if (method === 'Page.javascriptDialogOpening') { page.dialogs.push(p.type); cdp('Page.handleJavaScriptDialog', { accept: true }) }
         },
         async goto(url) { await cdp('Page.navigate', { url }); await page.until('document.readyState === "complete"') },
@@ -105,6 +106,13 @@ export async function launch() {
           const { root } = await cdp('DOM.getDocument')
           const { nodeId } = await cdp('DOM.querySelector', { nodeId: root.nodeId, selector })
           await cdp('DOM.setFileInputFiles', { nodeId, files: paths })
+        },
+        // answers the file dialog that action opens
+        async pick(path, action) {
+          await cdp('Page.setInterceptFileChooserDialog', { enabled: true })
+          const opened = new Promise((resolve, reject) => { page.chooser = resolve; setTimeout(reject, 5000, new Error('no file dialog was opened')) })
+          await action()
+          await cdp('DOM.setFileInputFiles', { backendNodeId: await opened, files: [path] })
         },
         async shot(file) {
           const { data } = await cdp('Page.captureScreenshot', { format: 'png' })

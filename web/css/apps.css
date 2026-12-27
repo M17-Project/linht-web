@@ -125,3 +125,41 @@
 .swatch-ade-day { --x: #d9d6d0; --y: #1d4e89 }
 .swatch-classic { --x: #0d0d0d; --y: #33ff33 }
 .about { padding: 0 2px }
+
+/* Channels and Contacts */
+:is(.channels-app, .contacts-app) { gap: 10px }
+:is(.channels-app, .contacts-app) > .section-page { padding: 0; min-height: 0 }
+:is(.channels-app, .contacts-app) > .save-bar { margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad)) }
+:is(.channels-app, .contacts-app) > .tools:first-child { flex-wrap: nowrap }
+:is(.channels-app, .contacts-app) input[type=search] { flex: 1 1 180px; min-width: 0; max-width: 320px }
+.contacts-app input[type=search] { max-width: none }
+.chip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
+.section-page > p { flex: none }
+.section-page.drop { outline: 3px dashed var(--accent); outline-offset: -3px }
+.list-head { padding: 8px 10px; background: var(--band); color: var(--on-band); font-size: 1em; position: sticky; top: 0; z-index: 1 }
+.hint { padding: 8px 10px }
+.channel { gap: 8px }
+.channel > input { margin-left: 2px }
+.channel.moving { background: var(--hover) }
+.grip { cursor: grab; touch-action: none; color: var(--dim); display: grid }
+.grip .tool { width: 26px; pointer-events: none }
+.grip .tool svg { width: 16px }
+.entry .name small { display: block }
+.entry .name .narrow { display: none }
+.channel .name { flex: 1 1 0 }
+.channel .mode { flex: none; width: 6.4em; color: var(--accent) }
+.channel .freq { flex: none; width: 8em }
+.channel .freq small { display: block }
+.channel .details { flex: 1 1 0; min-width: 0; color: var(--dim); font-size: .92em }
+.contact strong { flex: none; width: 7.5em }
+.contact .name { flex: 1 1 0 }
+.contact .num { flex: none; color: var(--dim) }
+.setting > .segments { flex-wrap: wrap }
+.import { display: flex; flex-direction: column; gap: 10px }
+.import ul, dialog ul { max-height: 220px; overflow: auto; padding-left: 1.2em; font-size: .92em }
+@container (max-width: 620px) {
+  .channel .entry :is(.details, .mode, small.wide) { display: none }
+  .entry .name .narrow { display: block }
+  .channel .freq { width: 6.5em }
+  .contact strong { width: 6em }
+}

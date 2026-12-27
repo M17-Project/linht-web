@@ -1,5 +1,6 @@
 import { h, act, ask, button, fail, fill, hold, toast, tool } from '../ui.js'
 import { api, get } from '../api.js'
+import { control, equal, shown } from '../controls.js'
 import { status } from '../status.js'
 
 const ADVANCED = 'Advanced'
@@ -15,8 +16,6 @@ function locate(text) {
   if (m[7]) { w /= 10; t /= 10; lon += n(7) * w; lat += n(8) * t }
   return [(lat + t / 2).toFixed(4), (lon + w / 2).toFixed(4)]
 }
-
-const equal = (a, b) => a === b || a !== '' && b !== '' && !isNaN(a) && !isNaN(b) && Number(a) === Number(b)
 
 export default function create(root, { visible }) {
   root.classList.add('settings-app')
@@ -39,7 +38,7 @@ export default function create(root, { visible }) {
     for (const [path, value] of [...drafts]) {
       const e = entries.get(path)
       if (!e || equal(e.value, value)) { drafts.delete(path); notes.delete(path) } else if (old.has(path) && old.get(path).value !== e.value)
-        notes.set(path, `The radio has changed this to ${shown(path, e.value) || 'empty'} meanwhile. Save again to overwrite it.`)
+        notes.set(path, `The radio has changed this to ${shown(fields.get(path), e.value) || 'empty'} meanwhile. Save again to overwrite it.`)
     }
     const names = data.sections.filter(s => data.fields.some(f => f.section === s && entries.has(f.path)))
     if (data.entries.some(e => !e.known)) names.push(ADVANCED)
@@ -50,14 +49,6 @@ export default function create(root, { visible }) {
   }
 
   const value = path => drafts.has(path) ? drafts.get(path) : entries.get(path)?.value ?? ''
-
-  // what the user sees: MHz instead of Hz
-  function shown(path, v) {
-    const f = fields.get(path)
-    if (f?.options) return f.options.find(o => equal(o.value, v))?.label ?? v
-    if (f?.type === 'secret') return v && '••••'
-    return f?.scale && v !== '' && !isNaN(v) ? String(+(v / f.scale).toPrecision(12)) : v
-  }
 
   function change(path, v) {
     const e = entries.get(path)
@@ -92,48 +83,22 @@ export default function create(root, { visible }) {
     r.querySelector('.undo').hidden = !drafts.has(path)
   }
 
-  function control(path, f, e) {
-    const v = value(path), type = f?.type ?? e.type, label = f?.label ?? path
-    if (type === 'bool') return h('input', { type: 'checkbox', class: 'switch', 'aria-label': label, checked: v === 'true', onchange: ev => change(path, String(ev.target.checked)) })
-    if (f?.options) {
-      const known = f.options.find(o => equal(o.value, v))
-      const el = h('select', { 'aria-label': label, onchange: () => change(path, el.value) },
-        !known && h('option', { value: v }, v || '—'), f.options.map(o => h('option', { value: o.value }, o.label)))
-      el.value = known ? known.value : v
-      return el
-    }
-    const scale = f?.scale ?? 1, numeric = type === 'int' || type === 'number'
-    if (numeric && sliders.test(path)) {
-      const out = h('output', null, v + (f.unit ? ' ' + f.unit : ''))
-      return h('span', { class: 'slider' }, h('input', { type: 'range', 'aria-label': label, min: String(f.min), max: String(f.max), value: v,
-        oninput: ev => { out.textContent = ev.target.value + (f.unit ? ' ' + f.unit : ''); change(path, ev.target.value) } }), out)
-    }
-    const el = h('input', { type: type === 'secret' ? 'password' : 'text', 'aria-label': label, value: shown2(path, v), maxLength: f?.maxlen || 200, autocomplete: 'off', autocapitalize: 'off', spellcheck: false,
-      inputmode: numeric ? (type === 'int' && scale === 1 && !(f?.min < 0) ? 'numeric' : 'decimal') : null, class: numeric ? 'num' : '',
-      oninput: () => {
-        let t = numeric ? el.value.trim().replace(',', '.') : el.value
-        if (numeric && t !== '' && !isNaN(t) && scale !== 1) t = String(type === 'int' ? Math.round(t * scale) : +(t * scale).toPrecision(12))
-        change(path, t)
-        if (path === 'settings.qth.locator') {
-          const at = locate(t)
-          if (at) ['lat', 'lon'].forEach((k, i) => {
-            change('settings.qth.' + k, at[i])
-            const other = page.querySelector(`[data-path="settings.qth.${k}"] input`)
-            if (other) other.value = at[i]
-          })
-        }
-      } })
-    if (type === 'secret') return h('span', { class: 'secret' }, el, button('Show', ev => { el.type = el.type === 'password' ? 'text' : 'password'; ev.currentTarget.textContent = el.type === 'password' ? 'Show' : 'Hide' }))
-    return f?.unit ? h('span', { class: 'with-unit' }, el, h('span', { class: 'unit' }, f.unit)) : el
+  function edit(path, v) {
+    change(path, v)
+    const at = path === 'settings.qth.locator' && locate(v)
+    if (at) ['lat', 'lon'].forEach((k, i) => {
+      change('settings.qth.' + k, at[i])
+      const other = page.querySelector(`[data-path="settings.qth.${k}"] input`)
+      if (other) other.value = at[i]
+    })
   }
-  const shown2 = (path, v) => fields.get(path)?.type === 'secret' ? v : shown(path, v)
 
   function row(e) {
     const f = fields.get(e.path)
     const undo = tool('back', 'Undo', () => { drafts.delete(e.path); notes.delete(e.path); mark(); render() }, { class: 'tool undo' })
     const r = h('div', { class: 'setting', data: { path: e.path } },
       h('div', { class: 'setting-name' }, h('span', { class: f ? '' : 'mono' }, f?.label ?? e.path), h('small', null, f ? f.help ?? '' : (e.comment ?? '').replace(/^#\s*/, '')), h('small', { class: 'note-line', role: 'alert' })),
-      undo, control(e.path, f, e))
+      undo, control(f ?? { type: e.type, label: e.path }, value(e.path), v => edit(e.path, v), { slider: sliders.test(e.path) }))
     paint(r)
     return r
   }

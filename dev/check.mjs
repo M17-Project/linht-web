@@ -216,16 +216,141 @@ const tests = {
     await p.until('document.querySelector(".update-app .actions .secondary:not(:disabled)")')
   },
 
+  async channels(p) {
+    await fetch(base + '/api/contacts', { method: 'POST', body: JSON.stringify({ kind: 'person', number: 0, callsign: 'OE3ABC', name: 'Eva', city: '', country: '', note: '' }), headers: { Origin: base } })
+    const row = name => `[...document.querySelectorAll('.channel')].find(r => r.querySelector('.name').firstChild.data === '${name}')`
+    const names = () => p.eval(`[...document.querySelectorAll('.channel .name')].map(n => n.firstChild.data).join(' ')`)
+    const saved = async name => (await (await fetch(base + '/api/channels')).json()).channels.find(c => c.name === name)
+    await open(p, 'channels')
+    await p.click('#win-channels button', 'New channel')
+    await p.set('[data-path=name] input', 'OE3XPA')
+    await p.set('[data-path=group] input', 'Repeater')
+    await p.set('[data-path=rx_freq] input', '438,8')
+    await p.click('[data-path=tx_how] button', 'Other')
+    await p.set('[data-path=shift] input', '-7.6')
+    equal(await p.eval('document.querySelector("[data-path=tx_freq] input").value'), '431.2000', 'transmit frequency')
+    await p.set('[data-path=rx_freq] input', '438.95')
+    equal(await p.eval('document.querySelector("[data-path=tx_freq] input").value'), '431.3500', 'transmit frequency with the same shift')
+    await p.choose('[data-path=tx_tone] select', '162.2')
+    await shot(p, 'channel')
+    await p.click('.save-bar button', 'Save')
+    await p.until(row('OE3XPA'))
+    const { id, rev, ...first } = await saved('OE3XPA')
+    equal(first, { group: 'Repeater', name: 'OE3XPA', mode: 'fm', rx_freq: 438950000, tx_freq: 431350000, extra: { tx_tone: '162.2' } }, 'the channel')
+
+    // what the radio refuses is shown at its place
+    await p.click('#win-channels button', 'New channel')
+    await p.set('[data-path=rx_freq] input', '145.5')
+    await p.choose('[data-path=mode] select', 'm17')
+    await p.set('[data-path=can] input', '16')
+    await p.click('.save-bar button', 'Save')
+    await p.until('document.querySelectorAll(".setting.wrong").length === 3')
+    await p.set('[data-path=name] input', 'M17 call')
+    await p.set('[data-path=rx_freq] input', '433.475')
+    await p.set('[data-path=can] input', '0')
+    equal(await p.eval(`document.querySelector('[data-path=dst] input').list.options[0].value`), 'OE3ABC', 'the suggested contact')
+    await p.set('[data-path=dst] input', '@ALL')
+    await p.click('.save-bar button', 'Save')
+    await p.until(row('M17 call'))
+
+    // files, order, groups
+    const file = join(files, 'chirp.csv')
+    writeFileSync(file, 'Location,Name,Frequency,Duplex,Offset,Tone,rToneFreq,cToneFreq,DtcsCode,DtcsPolarity,Mode\n1,FM call,433.5,,0,,88.5,88.5,023,NN,FM\n2,2 m,145.5,,0,,88.5,88.5,023,NN,FM\n3,OE1XUU,438.95,-,7.6,TSQL,88.5,162.2,023,NN,NFM\n')
+    await p.click('#win-channels [aria-label="Import and export"]')
+    await p.pick(file, () => p.click('.menu button', 'Import a file'))
+    await p.until('document.querySelector("dialog")')
+    equal(await p.eval('document.querySelector("dialog h2").textContent + "|" + document.querySelector("dialog summary").textContent'), '2 channels in chirp.csv|1 line is not possible on this radio', 'the question')
+    await shot(p, 'channels-import')
+    await p.set('dialog label input', 'Vienna')
+    await p.click('dialog button', 'Import')
+    await p.until(row('OE1XUU'))
+    equal(await names(), 'OE3XPA M17 call FM call OE1XUU', 'names')
+    await shot(p, 'channels')
+    const at = name => p.eval(`(() => { const r = ${row(name)}, g = r.querySelector('.grip').getBoundingClientRect(), b = r.getBoundingClientRect(); return [g.x + g.width / 2, b.y, b.height] })()`)
+    const [x, y, high] = await at('OE1XUU'), [, top] = await at('OE3XPA')
+    await p.drag(x, y + high / 2, x, top + 4)
+    await eventually('the new order', async () => (await (await fetch(base + '/api/channels')).json()).channels.map(c => c.name).join(' ') === 'OE1XUU OE3XPA M17 call FM call')
+    await p.until(`document.querySelector('.channel .name').firstChild.data === 'OE1XUU'`)
+    await p.click('.chip', 'Vienna')
+    equal(await names(), 'OE1XUU FM call', 'names of the group')
+    await p.click('#win-channels [aria-label="More for FM call"]')
+    await p.click('.menu button', 'Move up')
+    await p.until(`document.querySelector('.channel .name').firstChild.data === 'FM call'`)
+    equal((await (await fetch(base + '/api/channels')).json()).channels.map(c => c.name).join(' '), 'FM call OE3XPA M17 call OE1XUU', 'the others stay')
+    await p.click('#win-channels button', 'Choose all')
+    await p.click('#win-channels .foot button', 'Delete')
+    await p.click('dialog button', 'Delete')
+    await p.until('document.querySelectorAll(".channel").length === 2')
+    equal(p.dialogs, [], 'dialogs')
+  },
+
+  async contacts(p) {
+    const text = () => p.eval(`document.querySelector('.contacts-app .file-list').innerText.replace(/\\s+/g, ' ')`)
+    const list = join(files, 'user.csv')
+    writeFileSync(list, 'RADIO_ID,CALLSIGN,FIRST_NAME,LAST_NAME,CITY,STATE,COUNTRY\n2321001,OE1ABC,Anna,,Wien,Wien,Austria\n2323007,OE3XYZ,Bernd,,Melk,Lower Austria,Austria\n9990001,ZZ9ABC,<b>Hans</b>,,Town,State,Nowhere\n')
+    await open(p, 'contacts')
+    // the search takes as long as on the radio: nobody may be shown twice meanwhile
+    await p.eval(`{ const f = window.fetch; window.fetch = async (u, o) => { if (String(u).includes('/radioid?q')) await new Promise(r => setTimeout(r, 400)); return f(u, o) } }`)
+    await p.click('.contacts-app button', 'Get the RadioID list')
+    await shot(p, 'radioid')
+    await p.pick(list, () => p.click('.contacts-app button', 'Choose the file'))
+    await p.until('document.querySelector(".contacts-app .foot")?.textContent.includes("RadioID: 3 people")')
+    await p.set('.contacts-app input[type=search]', 'austria')
+    await p.until('document.querySelectorAll(".contact").length === 2')
+    await p.click('.contact strong', 'OE3XYZ')
+    equal(await p.eval('document.querySelector("[data-path=name] input").placeholder'), 'Bernd', 'the name of RadioID')
+    await p.type('Bertl')
+    await shot(p, 'contact')
+    await p.click('.save-bar button', 'Save')
+    await p.until('document.querySelector(".list-head")')
+    equal(await text(), 'My contacts OE3XYZ Bertl Melk, Lower Austria, Austria 2323007 RadioID OE1ABC Anna Wien, Austria 2321001', 'the list')
+    await shot(p, 'contacts')
+    await p.set('.contacts-app input[type=search]', 'hans')
+    await p.until('document.querySelector(".contact .name")?.firstChild.data === "<b>Hans</b>"')
+    await p.click('.contacts-app button', 'New contact')
+    await p.click('[data-path=kind] button', 'Group')
+    await p.set('[data-path=callsign] input', 'M17-M17 C')
+    await p.click('.save-bar button', 'Cancel')
+    await p.click('dialog button', 'Discard')
+    // a contact with a callsign alone finds its number
+    await p.click('.contacts-app button', 'New contact')
+    await p.set('[data-path=callsign] input', 'oe1abc')
+    await p.until('document.querySelector("[data-path=number] input").placeholder === "2321001"')
+    await p.click('.save-bar button', 'Save')
+    await p.set('.contacts-app input[type=search]', '')
+    await p.until('document.querySelectorAll(".contact").length === 2')
+    equal(await text(), 'My contacts OE1ABC Anna Wien, Austria 2321001 OE3XYZ Bertl Melk, Lower Austria, Austria 2323007', 'the own contacts')
+    // the same after an import while a search is open
+    await p.set('.contacts-app input[type=search]', 'zz9')
+    await p.until('document.querySelector(".contact strong")?.textContent === "ZZ9ABC"')
+    const own = join(files, 'contacts.csv')
+    writeFileSync(own, 'kind,number,callsign,name,city,country,note\nperson,9990001,,,,,Met\n')
+    await p.click('.contacts-app [aria-label="Import and export"]')
+    await p.pick(own, () => p.click('.menu button', 'Import my contacts'))
+    await p.until('document.querySelector(".contacts-app .file-list").innerText.includes("Met")')
+    equal(await text(), 'My contacts ZZ9ABC <b>Hans</b> Town, State, Nowhere · Met 9990001', 'the list after an import')
+    equal(p.dialogs, [], 'dialogs')
+  },
+
   async phone() {
+    await samples()
     const p = await browser.page(390, 844, true)
     await p.goto(base)
     await p.until('document.querySelector("#online").className === "ok"')
-    for (const id of ['radio', 'settings', 'services', 'terminal', 'files', 'update', 'system']) {
+    for (const id of ['radio', 'channels', 'contacts', 'settings', 'services', 'terminal', 'files', 'update', 'system']) {
       await open(p, id)
       await sleep(400)
       // nothing is wider than the screen
       equal(await p.eval(`(() => { const c = document.querySelector('#win-${id} .content'); return [document.documentElement.scrollWidth, c.scrollWidth <= c.clientWidth] })()`), [390, true], id + ': width')
       await shot(p, 'phone-' + id)
+      if (id !== 'channels' && id !== 'contacts') continue
+      equal(await p.eval(`[...document.querySelectorAll('#win-${id} .entry .name')].every(n => n.clientWidth > 110)`), true, id + ': space for the names')
+      if (id === 'channels') equal(await p.eval(`document.querySelector('.channel .entry').innerText.replace(/\\s+/g, ' ')`), 'Repeater FM · A 438.9500 −7.6', 'a channel on the phone')
+      await p.click(`#win-${id} ` + (id === 'channels' ? '.channel .name' : '.contact .name'))
+      await p.until(`document.querySelector('#win-${id} .save-bar')`)
+      equal(await p.eval(`['.content', '.section-page'].map(s => document.querySelector('#win-${id} ' + s)).every(c => c.scrollWidth <= c.clientWidth)`), true, id + ': width of the form')
+      await shot(p, `phone-${id}-form`)
+      await p.click(`#win-${id} button`, 'Cancel')
     }
     await p.eval('history.back()')
     await p.until('!document.querySelector("#home").hidden')
@@ -255,12 +380,14 @@ const tests = {
         if (ratio < 4.4) bad.push(e.textContent.trim().slice(0, 30) + ' ' + ratio.toFixed(1))
       }
       return bad })()`
-    for (const id of ['settings', 'services', 'update', 'system', 'radio']) await open(p, id)
+    await samples()
+    const all = ['settings', 'services', 'update', 'system', 'channels', 'contacts', 'radio']
+    for (const id of all) await open(p, id)
     await sleep(400)
     const bad = []
     for (const t of await p.eval('Object.keys(linhtTheme.themes)')) {
       await p.eval(`linhtTheme.choose('${t}')`)
-      for (const id of ['settings', 'services', 'update', 'system', 'radio']) {
+      for (const id of all) {
         await p.click('#tasks button', id[0].toUpperCase() + id.slice(1))
         bad.push(...(await p.eval(contrast)).map(x => `${t}, ${id}: ${x}`))
       }
@@ -275,6 +402,19 @@ const tests = {
       equal(await theme(), shown, `theme with "${saved}" saved`)
     }
   },
+}
+
+// a few channels and contacts to look at
+async function samples() {
+  const send = async (path, body) => {
+    const r = await fetch(base + '/api/' + path, { method: 'POST', body: JSON.stringify(body), headers: { Origin: base } })
+    if (!r.ok) throw new Error(`the sample ${JSON.stringify(body)} is refused: ${await r.text()}`)
+  }
+  if ((await (await fetch(base + '/api/channels')).json()).channels.length) return
+  await send('channels', { channel: { name: 'Repeater', group: 'A', mode: 'fm', rx_freq: 438950000, tx_freq: 431350000, extra: { bw: '12.5' } } })
+  await send('channels', { channel: { name: 'Twenty characters OK', group: '', mode: 'fm', rx_freq: 433500000, tx_freq: 0, extra: {} } })
+  await send('channels', { channel: { name: 'M17', group: 'B', mode: 'm17', rx_freq: 433475000, extra: { dst: '@ALL' } } })
+  await send('contacts', { kind: 'person', number: 2321001, callsign: 'OE1ABC', name: 'Anna', city: 'Vienna', country: 'Austria', note: 'A long note that has no place in one line of the phone' })
 }
 
 async function open(p, id) {
