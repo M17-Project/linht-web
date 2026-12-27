@@ -1,0 +1,12 @@
+#!/bin/sh
+# Stands in for linht-update: writes the state and the log as the real one.
+[ "$1" = --slot ] && { echo b; exit; }
+dir=${1%/*}
+unit=$LINHT_FAKE/units/linht-update.service
+echo active >"$unit/active"
+step() { echo "running $1" >"$dir/status"; echo "$(date '+%F %T') $1" >>"$dir/update.log"; sleep "${LINHT_FAKE_STEP:-2}"; }
+step "Checking the archive"
+step "Writing slot A"
+step "Copying the settings"
+if [ -e "$LINHT_FAKE/fail" ]; then echo "failed the archive is damaged" >"$dir/status"; else echo "done installed" >"$dir/status"; fi
+rm -r "$unit"

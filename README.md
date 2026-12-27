@@ -1,30 +1,39 @@
-# LinHT Web Manager
+# LinHT Web
 
-A lightweight web-based management interface for LinHT, featuring an integrated terminal, file manager and container management.
+The web interface of the LinHT radio, for computers and phones. Connect the radio by USB and open `http://10.17.17.17`.
 
-## What It Does
+## What it does
 
-LinHT Web Manager provides a simple web UI for managing containerized applications on LinHT. It includes:
+| App | |
+|---|---|
+| **Radio** | Shows the SX1255 transceiver. After "Take over radio" it can be changed: mode, frequencies, gains, attenuators, registers |
+| **Settings** | Edits `settings.yaml`, without touching its comments or what the radio has changed meanwhile |
+| **Services** | Starts, stops and restarts the `linht-*` services and shows their logs |
+| **Terminal** | Root shells |
+| **Files** | Upload, download, rename and delete |
+| **Update** | Installs a new system into the slot that is not running |
+| **System** | State of the radio, its clock and the theme of the page |
 
-- **Web Shell**: Browser-based terminal access
-- **File Manager**: Upload, download, and manage files through the web interface
-- **Docker/Podman Management**: List, create, start, stop, and delete containers and images
-- **Clock**: Set the clock of the radio from the clock of the computer (Settings, needs `linht-clock`)
-- **Hardware Control**: Complete SX1255 transceiver configuration and monitoring via SPI/GPIO
+There is no login: everybody who can reach the radio over the network can use it. Other web sites cannot.
 
+## How it works
+
+One Go program serves the page and a small HTTP API. It works directly with systemd, the settings file, the radio chip and `linht-update`. The page is plain JavaScript without a build step, and is built into the program.
+
+The radio chip belongs to `linht-menu`. A page that takes it over stops the menu. When the page releases the radio, is closed or loses the connection, the transmitter is switched off and the menu starts again.
 
 ## Building
 
-Use the [`Makefile`](Makefile:1) for building:
-
-```bash
-make build          # Build for current platform
-make build-arm64    # Build for ARM64
-make build-all      # Build for all platforms
-make clean          # Clean build artifacts
-make help           # Show all available targets
+```sh
+make dev      # try it on a computer, with a simulated radio
+make arm64    # build it for the radio, with Go 1.22 or newer
+make deploy   # put it on the radio
+make test     # tests of the server
+make check    # tests of the page
 ```
+
+`linht-web -help` lists the options.
 
 ## License
 
-This project is licensed under the GNU Affero General Public License v3.0 - see the LICENSE file for details.
+GNU AGPL 3.0, see [LICENSE](LICENSE). The page includes [xterm.js](web/vendor/LICENSES.txt) (MIT) and a [font](web/img/LinHTField6x12-OFL.txt) made from Terminus (OFL).

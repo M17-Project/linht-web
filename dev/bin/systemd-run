@@ -1,0 +1,6 @@
+#!/bin/sh
+echo "systemd-run $*" >>"$LINHT_FAKE/calls"
+while [ "${1#-}" != "$1" ]; do shift; done
+mkdir -p "$LINHT_FAKE/units/linht-update.service"
+cd "$LINHT_FAKE/units/linht-update.service" && echo active >active && echo transient >enabled && echo "LinHT system update" >description
+"$@" >/dev/null 2>&1 &

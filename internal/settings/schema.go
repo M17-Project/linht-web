@@ -1,0 +1,178 @@
+package settings
+
+// Field describes a setting the page has a control for. Keys of the file that
+// are not listed here are shown under "Advanced" as they are.
+type Field struct {
+	Path    string   `json:"path"`
+	Section string   `json:"section"`
+	Group   string   `json:"group,omitempty"`
+	Label   string   `json:"label"`
+	Type    string   `json:"type"` // bool, int, number, text, choice or secret
+	Unit    string   `json:"unit,omitempty"`
+	Scale   float64  `json:"scale,omitempty"` // shown = stored / scale
+	Min     *float64 `json:"min,omitempty"`
+	Max     *float64 `json:"max,omitempty"`
+	Step    float64  `json:"step,omitempty"`
+	MaxLen  int      `json:"maxlen,omitempty"`
+	Options []Option `json:"options,omitempty"`
+	Help    string   `json:"help,omitempty"`
+
+	null bool // empty is stored as null
+}
+
+// Option is one value of a choice.
+type Option struct {
+	Value string `json:"value"`
+	Label string `json:"label"`
+}
+
+// Sections in the order of the page.
+var Sections = []string{"Station", "FM", "SSB", "M17", "TETRA", "Noise reduction", "Display & keys",
+	"Position", "RF front end", "Calibration", "Channels"}
+
+func options(pairs ...string) []Option {
+	var o []Option
+	for i := 0; i+1 < len(pairs); i += 2 {
+		o = append(o, Option{pairs[i], pairs[i+1]})
+	}
+	return o
+}
+
+func (f Field) limits(min, max float64) Field { f.Min, f.Max = &min, &max; return f }
+func (f Field) unit(u string) Field           { f.Unit = u; return f }
+func (f Field) step(s float64) Field          { f.Step = s; return f }
+func (f Field) scale(s float64) Field         { f.Scale = s; return f }
+func (f Field) help(h string) Field           { f.Help = h; return f }
+func (f Field) group(g string) Field          { f.Group = g; return f }
+func (f Field) maxLen(n int) Field            { f.MaxLen = n; return f }
+func (f Field) nullable() Field               { f.null = true; return f }
+func (f Field) choice(o []Option) Field       { f.Type = "choice"; f.Options = o; return f }
+
+func field(section, path, label, kind string) Field {
+	return Field{Section: section, Path: path, Label: label, Type: kind}
+}
+
+var (
+	power6 = options("0.1", "0.1 W", "0.2", "0.2 W", "0.5", "0.5 W", "1", "1 W", "2", "2 W", "5", "5 W")
+	power5 = power6[:5]
+	nrBoth = options("off", "Off", "rx", "Receive", "tx", "Microphone", "both", "Both")
+	nrMic  = options("off", "Off", "tx", "Microphone")
+	dim    = options("0", "Never", "10", "10 s", "15", "15 s", "30", "30 s", "60", "1 min", "120", "2 min", "300", "5 min")
+)
+
+// Fields is the list of all known settings. The limits are those of
+// linht-menu (LinHT-utils).
+var Fields = makeFields()
+
+func makeFields() []Field {
+	const s = "settings."
+	f := []Field{
+		field("Station", s+"callsign", "Callsign", "text").maxLen(9).help("Used by all modes, up to 9 characters"),
+		field("Station", s+"dmr_id", "DMR ID", "int").limits(0, 16777215).help("0: not set"),
+		field("Station", s+"tetra_issi", "TETRA ISSI", "int").limits(0, 16777215).help("0: the DMR ID is used"),
+		field("Station", s+"timezone", "Time zone", "number").limits(-12, 14).step(1).unit("h from UTC"),
+
+		field("FM", s+"fm.bw", "Channel", "").choice(options("12.5", "12.5 kHz", "25", "25 kHz")),
+		field("FM", s+"fm.squelch", "Squelch", "int").limits(0, 9).help("0: open, 9: tightest"),
+		field("FM", s+"fm.shift", "Transmit shift", "int").limits(-50e6, 50e6).unit("MHz").scale(1e6).step(0.0125).help("TX = RX + shift"),
+		field("FM", s+"fm.rx_tone", "Receive tone", "text").maxLen(7).help("off, CTCSS (88.5) or DCS (D023N, D023I)"),
+		field("FM", s+"fm.tx_tone", "Transmit tone", "text").maxLen(7).help("off, CTCSS (88.5) or DCS (D023N, D023I)"),
+		field("FM", s+"fm.pre_emphasis", "Pre-emphasis", "bool").help("On transmit"),
+		field("FM", s+"fm.de_emphasis", "De-emphasis", "bool").help("On receive"),
+		field("FM", s+"fm.tx_power", "Transmit power", "").choice(power6),
+		field("FM", s+"fm.mic_gain", "Microphone gain", "int").limits(0, 24).unit("dB"),
+
+		field("SSB", s+"ssb.low_cut", "Audio from", "int").limits(100, 3300).step(50).unit("Hz"),
+		field("SSB", s+"ssb.high_cut", "Audio to", "int").limits(300, 3500).step(50).unit("Hz").help("At least 200 Hz above the lower edge"),
+		field("SSB", s+"ssb.tx_power", "Transmit power", "").choice(power5),
+
+		field("M17", s+"m17.tx_power", "Transmit power", "").choice(power6),
+		field("M17", s+"m17.fargan", "FARGAN voice", "bool").help("Neural speech decoder"),
+
+		field("TETRA", "tetra.mcc", "Country code (MCC)", "int").limits(0, 1023),
+		field("TETRA", "tetra.mnc", "Network code (MNC)", "int").limits(0, 16383),
+		field("TETRA", "tetra.colour_code", "Colour code", "int").limits(0, 63),
+		field("TETRA", "tetra.gssi", "Talkgroup (GSSI)", "int").limits(0, 16777215),
+		field("TETRA", "tetra.timeslot", "Speech timeslot", "int").limits(2, 4),
+		field("TETRA", "tetra.tx_power", "Transmit power", "").choice(power5),
+
+		field("Noise reduction", s+"noise_reduction.nr_fm", "FM", "").choice(nrBoth),
+		field("Noise reduction", s+"noise_reduction.nr_ssb", "SSB", "").choice(nrBoth),
+		field("Noise reduction", s+"noise_reduction.nr_m17", "M17", "").choice(nrMic),
+		field("Noise reduction", s+"noise_reduction.nr_tetra", "TETRA", "").choice(nrMic),
+		field("Noise reduction", s+"noise_reduction.nr_rade", "RADE", "").choice(nrMic),
+
+		field("Display & keys", s+"display.backlight", "Light", "bool").group("Display"),
+		field("Display & keys", s+"display.brightness", "Brightness", "int").limits(0, 255).group("Display"),
+		field("Display & keys", s+"display.timeout", "Turn off after", "").choice(dim).group("Display"),
+		field("Display & keys", s+"display.on_rx", "On while receiving", "bool").group("Display"),
+		field("Display & keys", s+"keyboard.backlight", "Light", "bool").group("Keypad").help("Goes on and off with the display"),
+		field("Display & keys", s+"keyboard.brightness", "Brightness", "int").limits(0, 255).group("Keypad"),
+		field("Display & keys", s+"keyboard.timeout", "Turn off after", "int").limits(0, 3600).unit("s").group("Keypad"),
+
+		field("Position", s+"gnss.enabled", "GNSS receiver", "bool").help("Off: it stays in standby"),
+		field("Position", s+"qth.locator", "Locator", "text").maxLen(8).help("4, 6 or 8 characters. Fills in latitude and longitude"),
+		field("Position", s+"qth.lat", "Latitude", "number").limits(-90, 90).unit("° N"),
+		field("Position", s+"qth.lon", "Longitude", "number").limits(-180, 180).unit("° E"),
+		field("Position", s+"qth.alt", "Altitude", "number").limits(-500, 9000).unit("m"),
+
+		field("RF front end", s+"rx_agc.enabled", "Receive AGC", "bool").help("Lowers the gains below when the signal is strong"),
+		field("RF front end", "frontend.lna_gain", "LNA gain", "").choice(options("48", "48 dB", "42", "42 dB", "36", "36 dB", "24", "24 dB", "12", "12 dB", "0", "0 dB")),
+		field("RF front end", "frontend.pga_gain", "PGA gain", "int").limits(0, 30).step(2).unit("dB"),
+		field("RF front end", "frontend.atten_0", "Attenuator 1", "number").limits(0, 31.5).step(0.5).unit("dB"),
+		field("RF front end", "frontend.atten_1", "Attenuator 2", "number").limits(0, 31.5).step(0.5).unit("dB"),
+		field("RF front end", "frontend.dac_gain", "DAC gain", "").choice(options("0", "0 dB", "-3", "-3 dB", "-6", "-6 dB", "-9", "-9 dB")),
+		field("RF front end", "frontend.mix_gain", "Mixer gain", "number").limits(-37.5, -7.5).step(2).unit("dB"),
+		field("RF front end", "frontend.rf_sample_rate", "Sample rate", "number").limits(1, 1000).unit("kHz"),
+		field("RF front end", "frontend.rf_power_out_sp", "Power set point", "number").limits(0, 40).unit("dBm"),
+
+		field("Calibration", s+"rf.freq_corr", "Frequency correction", "number").limits(-100, 100).unit("ppm"),
+		field("Calibration", s+"rf.calibrated", "Compensation valid", "bool"),
+		field("Calibration", s+"rf.i_dc", "DC, I", "number").limits(-1, 1),
+		field("Calibration", s+"rf.q_dc", "DC, Q", "number").limits(-1, 1),
+		field("Calibration", s+"rf.iq_bal", "I/Q balance", "number").limits(-1, 1),
+		field("Calibration", s+"rf.iq_theta", "I/Q angle", "number").limits(-180, 180).unit("°"),
+		field("Calibration", s+"rf.dpd_type", "Predistortion", "").choice(options("NONE", "None", "PASSIVE", "Passive", "ACTIVE", "Active")),
+		field("Calibration", s+"rf.dpd_0", "Predistortion A", "number"),
+		field("Calibration", s+"rf.dpd_1", "Predistortion B", "number"),
+		field("Calibration", s+"rf.dpd_2", "Predistortion C", "number"),
+		field("Calibration", s+"rf.bias_t", "Bias tee", "bool").help("Puts a voltage on the antenna socket"),
+	}
+	for _, v := range []struct{ key, name string }{{"vfo_0", "VFO A"}, {"vfo_1", "VFO B"}} {
+		p := "channels." + v.key + "."
+		for _, c := range []Field{
+			field("", p+"active", "Active", "bool"),
+			field("", p+"rx_freq", "Receive frequency", "int").limits(400e6, 510e6).scale(1e6).unit("MHz").step(0.0125),
+			field("", p+"tx_freq", "Transmit frequency", "int").limits(400e6, 510e6).scale(1e6).unit("MHz").step(0.0125),
+			field("", p+"bw", "Bandwidth", "number").limits(1e3, 500e3).scale(1e3).unit("kHz"),
+			field("", p+"tx_sust", "Transmit hold time", "int").limits(0, 10000).unit("ms"),
+			field("", p+"fg", "Program", "text").help("Radio program or GNU Radio flowgraph"),
+			field("", p+"extra.mode", "Mode", "text").maxLen(15),
+			field("", p+"extra.submode", "Submode", "text").maxLen(15),
+			field("", p+"extra.squelch_level", "Power squelch", "number").help("Negative: off"),
+			field("", p+"extra.ctcss_tone", "CTCSS tone", "number").limits(0, 300).unit("Hz").help("0: off").nullable(),
+			field("", p+"extra.ctcss_tx", "CTCSS on transmit", "bool"),
+			field("", p+"extra.ctcss_rx", "CTCSS on receive", "bool"),
+			field("", p+"extra.dst", "M17 destination", "text").maxLen(9),
+			field("", p+"extra.can", "M17 access number (CAN)", "int").limits(0, 15),
+			field("", p+"extra.meta", "M17 META field", "").choice(options("NONE", "None", "TEXT", "Text", "GNSS", "GNSS")),
+			field("", p+"extra.encrypted", "Encrypted", "bool"),
+			field("", p+"extra.type", "Encryption type", "text").nullable(),
+			field("", p+"extra.encr_key", "Encryption key", "secret").nullable(),
+			field("", p+"extra.signed", "Signed", "bool"),
+			field("", p+"extra.sign_key", "Signing key", "secret").nullable(),
+		} {
+			c.Section, c.Group = "Channels", v.name
+			f = append(f, c)
+		}
+	}
+	return f
+}
+
+var byPath = func() map[string]*Field {
+	m := map[string]*Field{}
+	for i := range Fields {
+		m[Fields[i].Path] = &Fields[i]
+	}
+	return m
+}()

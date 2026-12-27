@@ -1,0 +1,2 @@
+#!/bin/sh
+printf 'd 66.8\nd 7.912\ns "%s"\n' "$(cat "$LINHT_FAKE/charge" 2>/dev/null || echo not-charging)"

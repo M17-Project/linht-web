@@ -1,0 +1,2 @@
+#!/bin/sh
+echo linht-tx-off >>"$LINHT_FAKE/calls"
