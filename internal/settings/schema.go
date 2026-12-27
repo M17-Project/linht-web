@@ -30,7 +30,7 @@ type Option struct {
 
 // Sections in the order of the page.
 var Sections = []string{"Station", "FM", "SSB", "M17", "TETRA", "Noise reduction", "Display & keys",
-	"Position", "RF front end", "Calibration", "Channels"}
+	"Position", "RF front end", "Calibration", "VFO"}
 
 // The standard tones: CTCSS in Hz and DCS codes.
 const (
@@ -194,7 +194,7 @@ func makeFields() []Field {
 			field("", p+"extra.signed", "Signed", "bool"),
 			field("", p+"extra.sign_key", "Signing key", "secret").nullable(),
 		} {
-			c.Section, c.Group = "Channels", v.name
+			c.Section, c.Group = "VFO", v.name
 			f = append(f, c)
 		}
 	}

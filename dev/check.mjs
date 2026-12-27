@@ -69,7 +69,7 @@ const tests = {
     await p.click('.sections button', 'Position')
     await p.set('[data-path="settings.qth.locator"] input', 'JN88EF')
     equal(await p.eval('document.querySelector(\'[data-path="settings.qth.lat"] input\').value'), '48.2292', 'latitude')
-    await p.click('.sections button', 'Channels')
+    await p.click('.sections button', 'VFO')
     await p.set('[data-path="channels.vfo_0.rx_freq"] input', '438,5125')
     // the radio changes the callsign meanwhile, with its own way to write
     writeFileSync(join(fake, 'settings.yaml'), settings().replace('"L1NHT"  ', '"OE1ABC" ').replace('squelch: 0 ', 'squelch: 4 '))
