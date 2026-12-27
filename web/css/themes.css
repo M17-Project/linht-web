@@ -13,6 +13,19 @@
   --border: 1px;
 }
 
+/* Classic: the look of linht-web 1 */
+[data-theme=classic] {
+  color-scheme: dark;
+  --desk: #0d0d0d;
+  --bg: #1a1a1a; --panel: #1a1a1a; --band: #0d0d0d; --band-front: #0d0d0d; --on-band: #33ff33;
+  --fg: #e0e0e0; --dim: #909090; --accent: #33ff33; --on-accent: #0d0d0d; --gold: #33ff33;
+  --good: #00ff00; --bad: #ff5555; --warn: #ffcc33; --on-bad: #0d0d0d;
+  --line: #333; --edge: #555; --field: #0d0d0d; --button: transparent; --on-button: #b0b0b0; --hover: #2b2b2b;
+  --term-bg: #0d0d0d; --term-fg: #e0e0e0; --term-cursor: #33ff33; --term-select: #404040;
+  --mono: "Courier New", Courier, "Liberation Mono", monospace;
+  --font: 14px/1.5 var(--mono); --title: 700 16px/1.2 var(--mono); --title-case: none; --shadow: 0 0 22px #33ff3322;
+}
+
 /* Field: the look of the radio's own screen */
 [data-theme=field] {
   color-scheme: dark;
@@ -34,19 +47,6 @@
 }
 [data-family=field] {
   --font: 14px/1.45 var(--mono); --title: 24px/1 LinHT, var(--mono); --title-case: uppercase; --border: 2px;
-}
-
-/* Classic: the first desktop of MicroRRU OS */
-[data-theme=classic] {
-  color-scheme: dark;
-  --desk: linear-gradient(90deg, #00122942, transparent 65%), url('/img/alps.webp') right center/cover no-repeat #04152e;
-  --bg: #041025ed; --panel: #07182ef7; --band: #0d203af0; --band-front: #14304f; --on-band: #f5f8ff;
-  --fg: #f5f8ff; --dim: #b3c5dd; --accent: #25f4d0; --on-accent: #03192a; --gold: #ffbf47;
-  --good: #25f4d0; --bad: #ff6581; --warn: #ffbf47; --on-bad: #1c0208;
-  --line: #354e6e; --edge: #6983a9; --field: #102441; --button: #102441; --on-button: #f5f8ff; --hover: #27466b;
-  --term-bg: #04152e; --term-fg: #f5f8ff; --term-cursor: #25f4d0; --term-select: #27466b;
-  --radius: 8px; --radius-win: 14px; --shadow: 0 10px 34px #0006;
-  --font: 15px/1.45 var(--copy); --title: 650 17px/1.2 var(--copy); --title-case: none;
 }
 
 /* ADE: a workstation of the nineties */
@@ -77,25 +77,11 @@
   --raised: inset 1px 1px var(--light), inset -1px -1px var(--shade); --sunken: inset 1px 1px var(--deep);
 }
 
-/* Legacy: linht-web 1 */
-[data-theme=legacy] {
-  color-scheme: dark;
-  --desk: #0d0d0d;
-  --bg: #1a1a1a; --panel: #1a1a1a; --band: #0d0d0d; --band-front: #0d0d0d; --on-band: #33ff33;
-  --fg: #e0e0e0; --dim: #909090; --accent: #33ff33; --on-accent: #0d0d0d; --gold: #33ff33;
-  --good: #00ff00; --bad: #ff5555; --warn: #ffcc33; --on-bad: #0d0d0d;
-  --line: #333; --edge: #555; --field: #0d0d0d; --button: transparent; --on-button: #b0b0b0; --hover: #2b2b2b;
-  --term-bg: #0d0d0d; --term-fg: #e0e0e0; --term-cursor: #33ff33; --term-select: #404040;
-  --mono: "Courier New", Courier, "Liberation Mono", monospace;
-  --font: 14px/1.5 var(--mono); --title: 700 16px/1.2 var(--mono); --title-case: none; --shadow: 0 0 22px #33ff3322;
-}
-
 /* Which icons a theme has */
 .glyph { display: none }
 [data-family=field] .tile .icon { display: none }
 [data-family=field] .tile .glyph { display: block; color: var(--accent) }
-html:not([data-family=classic]) .icon { background: none; box-shadow: none; color: var(--accent) }
-html[data-family=ade] .icon { color: inherit }
+[data-family=ade] .icon { color: inherit }
 
 /* Field */
 [data-family=field] :is(h1, h2, h3, strong, b) { font-weight: 400 }
@@ -103,17 +89,6 @@ html[data-family=ade] .icon { color: inherit }
 [data-family=field] .win.focus .chrome { background: var(--band) }
 [data-family=field] .win.focus { border-color: var(--edge) }
 [data-theme=field] ::selection { background: var(--hover) }
-
-/* Classic */
-[data-family=classic] .icon { background: linear-gradient(160deg, var(--a), var(--b)); box-shadow: inset 0 1px 2px #fff9, inset 0 -2px 4px #0001, 0 3px 8px #0003; color: #fff }
-[data-family=classic] #launcher, [data-family=classic] #launcher > .group { background: none; border: 0 }
-[data-family=classic] #launcher h2 { background: none; font-size: 21px; padding-left: 6px; text-shadow: 0 2px 6px #000b }
-[data-family=classic] .tile { border: 0; background: none; font-weight: 620; text-shadow: 0 2px 6px #000b }
-[data-family=classic] .tile .icon { width: clamp(62px, 7.5vw, 104px); transition: transform .18s }
-[data-family=classic] .tile:hover .icon { transform: translateY(-3px) scale(1.035) }
-[data-family=classic] :is(#bar, #dock, #station, .menu) { backdrop-filter: blur(18px) }
-[data-family=classic] #station { background: linear-gradient(108deg, #07172fef, #0c203ccf); border-color: #52769b }
-[data-family=classic] .card { background: #10244190 }
 
 /* ADE */
 [data-family=ade] :is(.win, #bar, #dock, #station, .group, .menu, #panel, dialog, .toast) { box-shadow: var(--raised), var(--shadow) }
@@ -125,14 +100,14 @@ html[data-family=ade] .icon { color: inherit }
 [data-family=ade] .chrome { border: 0 }
 [data-family=ade] .chrome button { box-shadow: var(--raised); background: var(--button); color: var(--on-button) }
 
-/* Legacy */
-[data-family=legacy] body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 30000; background: repeating-linear-gradient(0deg, rgba(0,0,0,.15) 0 1px, transparent 1px 3px) }
-[data-family=legacy] :is(#brand, .chrome h1, #launcher h2, #station h2) { color: var(--accent); text-shadow: 0 0 8px #33ff3380 }
-[data-family=legacy] :is(#brand span, .chrome h1)::before { content: '> ' }
-[data-family=legacy] :is(#brand span, .win.focus .chrome h1)::after { content: '_'; animation: blink 1s steps(1) infinite }
-[data-family=legacy] .mark { display: none }
-[data-family=legacy] .secondary:hover, [data-family=legacy] .tile:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px #33ff3340 }
-[data-family=legacy] .primary { background: transparent; color: var(--accent); border-color: var(--accent) }
-[data-family=legacy] .primary:hover { background: var(--accent); color: var(--on-accent) }
+/* Classic */
+[data-family=classic] body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 30000; background: repeating-linear-gradient(0deg, rgba(0,0,0,.15) 0 1px, transparent 1px 3px) }
+[data-family=classic] :is(#brand, .chrome h1, #launcher h2, #station h2) { color: var(--accent); text-shadow: 0 0 8px #33ff3380 }
+[data-family=classic] :is(#brand span, .chrome h1)::before { content: '> ' }
+[data-family=classic] :is(#brand span, .win.focus .chrome h1)::after { content: '_'; animation: blink 1s steps(1) infinite }
+[data-family=classic] .mark { display: none }
+[data-family=classic] .secondary:hover, [data-family=classic] .tile:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px #33ff3340 }
+[data-family=classic] .primary { background: transparent; color: var(--accent); border-color: var(--accent) }
+[data-family=classic] .primary:hover { background: var(--accent); color: var(--on-accent) }
 @keyframes blink { 50% { opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }

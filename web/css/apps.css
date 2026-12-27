@@ -121,8 +121,7 @@
 .swatch i { width: 26px; height: 26px; border: 1px solid #8888; background: linear-gradient(135deg, var(--x) 50%, var(--y) 50%) }
 .swatch-field { --x: #000; --y: #50e6ff }
 .swatch-day { --x: #fffdf7; --y: #00657a }
-.swatch-classic { --x: #07182e; --y: #25f4d0 }
 .swatch-ade { --x: #3a3d42; --y: #f0a43a }
 .swatch-ade-day { --x: #d9d6d0; --y: #1d4e89 }
-.swatch-legacy { --x: #0d0d0d; --y: #33ff33 }
+.swatch-classic { --x: #0d0d0d; --y: #33ff33 }
 .about { padding: 0 2px }

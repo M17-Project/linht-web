@@ -1,4 +1,4 @@
-// Line icons (Classic, ADE, Legacy) and the names of the pixel icons in
+// Line icons (Classic, ADE) and the names of the pixel icons in
 // img/icons.svg (Field).
 const paths = {
   radio: 'M7 23 53 5M10 22H54Q60 22 60 28V50Q60 56 54 56H10Q4 56 4 50V28Q4 22 10 22M12 32H31M12 39H31M12 46H31M47 32a7 7 0 1 1 0 14 7 7 0 1 1 0-14',
@@ -27,13 +27,13 @@ const paths = {
 }
 
 export const apps = {
-  radio: { title: 'Radio', colors: ['#ffc65d', '#ba641d'], group: 'Radio', size: [880, 660] },
-  settings: { title: 'Settings', colors: ['#9aaec8', '#35496a'], group: 'Radio', size: [860, 620] },
-  services: { title: 'Services', colors: ['#a463ff', '#5023c5'], group: 'Radio', size: [860, 620] },
-  terminal: { title: 'Terminal', colors: ['#566781', '#13243f'], group: 'Tools', size: [860, 555] },
-  files: { title: 'Files', colors: ['#218eff', '#0041ca'], group: 'Tools', size: [820, 600] },
-  update: { title: 'Update', colors: ['#ffb240', '#ef5701'], group: 'Tools', size: [680, 560] },
-  system: { title: 'System', colors: ['#00dfce', '#007879'], group: 'Tools', size: [620, 640] },
+  radio: { title: 'Radio', group: 'Radio', size: [880, 660] },
+  settings: { title: 'Settings', group: 'Radio', size: [860, 620] },
+  services: { title: 'Services', group: 'Radio', size: [860, 620] },
+  terminal: { title: 'Terminal', group: 'Tools', size: [860, 555] },
+  files: { title: 'Files', group: 'Tools', size: [820, 600] },
+  update: { title: 'Update', group: 'Tools', size: [680, 560] },
+  system: { title: 'System', group: 'Tools', size: [620, 640] },
 }
 
 const NS = 'http://www.w3.org/2000/svg'
@@ -54,8 +54,6 @@ export function svg(id) {
 export function icon(id) {
   const i = document.createElement('i')
   i.className = 'icon'
-  i.style.setProperty('--a', apps[id].colors[0])
-  i.style.setProperty('--b', apps[id].colors[1])
   i.append(svg(id))
   return i
 }

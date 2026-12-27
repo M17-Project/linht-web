@@ -238,6 +238,8 @@ const tests = {
   },
 
   async themes(p) {
+    const theme = () => p.eval('document.documentElement.dataset.theme')
+    equal(await theme(), 'classic', 'theme of a new browser')
     // text must be readable on what is behind it
     const contrast = `(() => {
       const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
@@ -267,8 +269,11 @@ const tests = {
       await shot(p, 'theme-' + t + '-apps')
     }
     equal([...new Set(bad)], [], 'hard to read')
-    await p.goto(base)
-    equal(await p.eval('document.documentElement.dataset.theme'), 'legacy', 'theme after loading again')
+    for (const [saved, shown] of [['ade', 'ade'], ['no longer there', 'classic']]) {
+      await p.eval(`localStorage.setItem('linht.theme', '${saved}')`)
+      await p.goto(base)
+      equal(await theme(), shown, `theme with "${saved}" saved`)
+    }
   },
 }
 
