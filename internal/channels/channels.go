@@ -63,6 +63,7 @@ var Modes = func() []Mode {
 	ssb := f("tx_power", "settings.ssb.tx_power")
 	mcc, mnc, gssi := f("mcc", "tetra.mcc"), f("mnc", "tetra.mnc"), f("gssi", "tetra.gssi")
 	tetra := f("tx_power", "tetra.tx_power")
+	tfargan := f("fargan", "tetra.fargan")
 	// noise reduction, as in the settings: each kind of mode its own
 	nr := func(kind string) settings.Field {
 		n := f("nr", "settings.noise_reduction.nr_"+kind)
@@ -77,9 +78,9 @@ var Modes = func() []Mode {
 		{"lsb", "LSB", false, []settings.Field{low, high, ssb, nr("ssb")}},
 		{"m17", "M17", false, []settings.Field{f("dst", "channels.vfo_0.extra.dst"), f("can", "channels.vfo_0.extra.can"),
 			f("meta", "channels.vfo_0.extra.meta"), f("tx_power", "settings.m17.tx_power"), nr("m17"), f("fargan", "settings.m17.fargan")}},
-		{"dmo", "TETRA DMO", false, []settings.Field{mcc, mnc, gssi, tetra, nr("tetra")}},
+		{"dmo", "TETRA DMO", false, []settings.Field{mcc, mnc, gssi, tetra, nr("tetra"), tfargan}},
 		{"tetra", "TETRA TMO", false, []settings.Field{mcc, mnc, f("colour_code", "tetra.colour_code"), gssi,
-			f("timeslot", "tetra.timeslot"), tetra, nr("tetra")}},
+			f("timeslot", "tetra.timeslot"), tetra, nr("tetra"), tfargan}},
 		{"rade", "RADE2", false, []settings.Field{ssb, nr("rade")}},
 		{"rs41", "RS41", true, []settings.Field{}},
 		{"ft8", "FT8", true, []settings.Field{{Path: "sub", Label: "Submode", Type: "choice",

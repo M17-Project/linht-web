@@ -127,6 +127,7 @@ func makeFields() []Field {
 		field("TETRA", "tetra.gssi", "Talkgroup (GSSI)", "int").limits(1, 16777214),
 		field("TETRA", "tetra.timeslot", "Speech timeslot", "int").limits(2, 4),
 		field("TETRA", "tetra.tx_power", "Transmit power", "").choice(powerTetra),
+		field("TETRA", "tetra.fargan", "FARGAN voice", "bool").help("Neural speech decoder"),
 
 		field("Noise reduction", s+"noise_reduction.nr_fm", "FM", "").choice(nrBoth),
 		field("Noise reduction", s+"noise_reduction.nr_ssb", "SSB", "").choice(nrBoth),
