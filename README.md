@@ -6,8 +6,9 @@ The web interface of the LinHT radio, for computers and phones. Connect the radi
 
 | App | |
 |---|---|
-| **Channels** | The channel list of the radio: FM, AM, SSB, M17, TETRA and RADE. Imports and exports CSV files, also those of CHIRP |
+| **Channels** | The memory channels of the radio, up to 5000, in all its modes: FM, AM, SSB, M17, TETRA DMO and TMO, RADE2, RS41, FT8/FT4/WSPR, APRS, DMR, YSF, D-STAR, NXDN and dPMR, with the settings of each (tones, power, noise reduction, FARGAN and others). Imports and exports CSV files, also those of CHIRP |
 | **Contacts** | Your own contacts, and the list of [RadioID](https://radioid.net) after you have downloaded it there. What you enter yourself goes before it |
+| **Log** | What the radio heard and sent (the LOG of the menu), newest first, with a filter. Deletes entries and exports them as CSV (all of them) or ADIF (the amateur contacts among them) |
 | **Settings** | Edits `settings.yaml`, without touching its comments or what the radio has changed meanwhile |
 | **Services** | Starts, stops and restarts the `linht-*` services and shows their logs |
 | **SX1255** | Shows the transceiver chip. After "Take over radio" it can be changed: mode, frequencies, gains, attenuators, registers |
@@ -22,7 +23,7 @@ There is no login: everybody who can reach the radio over the network can use it
 
 One Go program serves the page and a small HTTP API. It works directly with systemd, the settings file, the radio chip and `linht-update`. The page is plain JavaScript without a build step, and is built into the program.
 
-Channels and contacts are SQLite databases in `/var/lib/linht`, written with the `sqlite3` program. `linht-menu` does not use them yet.
+Channels and contacts are SQLite databases in `/var/lib/linht`, written with the `sqlite3` program. `linht-menu` reads them: its MEM mode uses the channels, DMR shows a caller with the name from the contacts or RadioID. The log is `/home/log/log.db`, which `linht-menu` writes.
 
 The radio chip belongs to `linht-menu`. A page that takes it over stops the menu. When the page releases the radio, is closed or loses the connection, the transmitter is switched off and the menu starts again.
 
