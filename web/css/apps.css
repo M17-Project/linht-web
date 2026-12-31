@@ -171,3 +171,4 @@
   .contact strong { width: 6em }
   .log-row .mode { display: none }
 }
+.system-app .password { font-family: monospace; letter-spacing: .05em }

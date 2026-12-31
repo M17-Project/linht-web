@@ -22,8 +22,8 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"github.com/coder/websocket/wsjson"
 
+	"linht-web/internal/auth"
 	"linht-web/internal/units"
 	"linht-web/internal/web"
 )
@@ -379,7 +379,7 @@ type message struct {
 // session is a takeover, from the first to the last moment of a WebSocket.
 // The browser answers pings by itself, also in a tab in the background.
 func (r *Radio) session(w http.ResponseWriter, req *http.Request) {
-	conn, err := websocket.Accept(w, req, nil)
+	conn, err := auth.Accept(w, req)
 	if err != nil {
 		return
 	}
@@ -390,7 +390,11 @@ func (r *Radio) session(w http.ResponseWriter, req *http.Request) {
 	send := func(m message) error {
 		ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 		defer cancel()
-		return wsjson.Write(ctx, conn, m)
+		data, err := json.Marshal(m)
+		if err != nil {
+			return err
+		}
+		return conn.Write(ctx, websocket.MessageText, data)
 	}
 
 	if err := r.take(cancel); err != nil {
@@ -440,7 +444,12 @@ func (r *Radio) session(w http.ResponseWriter, req *http.Request) {
 	}()
 	for {
 		var c command
-		if err := wsjson.Read(ctx, conn, &c); err != nil {
+		typ, data, err := conn.Read(ctx)
+		if err != nil {
+			return
+		}
+		if typ != websocket.MessageText || json.Unmarshal(data, &c) != nil {
+			conn.Close(websocket.StatusUnsupportedData, "not a command")
 			return
 		}
 		m := message{Type: "reply", ID: c.ID}

@@ -17,7 +17,13 @@ The web interface of the LinHT radio, for computers and phones. Connect the radi
 | **Update** | Installs a new system into the slot that is not running |
 | **System** | State of the radio, its clock and the theme of the page |
 
-There is no login: everybody who can reach the radio over the network can use it. Other web sites cannot.
+## Password
+
+Over the USB cable the page needs no login: the cable goes to your own computer. Over all other networks, such as FART, it asks for the password of the radio. The radio makes one at its first start, for example `hxq7-m2ka-wt9e`, and shows it in the menu: SYSTEM, then ENT. The **System** app shows it and changes it, over USB only. Other web sites cannot use the radio either way.
+
+The password is never sent. The page gets a random challenge from the radio and answers with a proof made of the password (PBKDF2-HMAC-SHA256, 50000 rounds, then HMAC of the challenge). Both then make a session key from it, which is never sent either, and the page signs each request with it. Each answer of the radio is signed too, and so is every message of the terminal and the SX1255 app, and the SHA-256 of each upload. Somebody who listens to a radio link hears everything the page shows, but cannot log in, cannot send a heard request again, and cannot make or change a request, an answer, a message or an upload: what was changed is refused, and a station that also transmits can only stop the traffic. Amateur radio links may not be encrypted, but they may be signed. One gap stays: the files of the page itself (login.html and its scripts) come over the same link unsigned, because a browser runs them before anything can be checked. A station that transmits could send a changed login page that takes the password. Only HTTPS would close that, which is encryption. A session ends after 12 hours without use, at a logout, or when linht-web restarts.
+
+The password is in `/var/lib/linht/web-password` (root only) and stays across updates. `-open-on` names the interface without a login (`usb0`), `-password-file` the file. Over USB the radio also needs no password for `ssh root@10.17.17.17`, over other networks only keys in `/root/.ssh/authorized_keys` let anyone in (meta-linht-software, `linht-usb-only`).
 
 ## How it works
 

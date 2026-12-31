@@ -1,5 +1,5 @@
 import { $, h, act, ask, button, bytes, date, every, fill, toast, tool } from '../ui.js'
-import { api, get } from '../api.js'
+import { api, get, events } from '../api.js'
 
 const short = name => name.replace(/^linht-/, '').replace(/\.service$/, '')
 const warnings = {
@@ -67,7 +67,7 @@ export default function create(root, { visible }) {
     function start() {
       source?.close()
       out.replaceChildren()
-      source = new EventSource(`/api/services/${encodeURIComponent(u.name)}/logs?lines=${count.value}`)
+      source = events(`services/${encodeURIComponent(u.name)}/logs?lines=${count.value}`)
       let fresh = true
       source.onopen = () => { state.textContent = 'live'; if (fresh) out.replaceChildren() }
       source.addEventListener('lines', e => {

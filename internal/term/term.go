@@ -25,6 +25,7 @@ import (
 	"github.com/creack/pty"
 	"golang.org/x/sys/unix"
 
+	"linht-web/internal/auth"
 	"linht-web/internal/web"
 )
 
@@ -147,7 +148,7 @@ func (t *Terminals) serve(w http.ResponseWriter, r *http.Request) {
 		t.mu.Unlock()
 	}()
 
-	conn, err := websocket.Accept(w, r, nil)
+	conn, err := auth.Accept(w, r)
 	if err != nil {
 		return
 	}
@@ -251,7 +252,7 @@ func (t *Terminals) serve(w http.ResponseWriter, r *http.Request) {
 }
 
 // output sends what the shell writes until it ends.
-func output(ctx context.Context, conn *websocket.Conn, tty *os.File, behind *lag) {
+func output(ctx context.Context, conn *auth.Socket, tty *os.File, behind *lag) {
 	buf := make([]byte, 32<<10)
 	for behind.wait(ctx) {
 		n, err := tty.Read(buf)

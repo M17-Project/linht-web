@@ -17,6 +17,7 @@ import (
 	"syscall"
 	"time"
 
+	"linht-web/internal/auth"
 	"linht-web/internal/channels"
 	"linht-web/internal/contacts"
 	"linht-web/internal/files"
@@ -44,14 +45,31 @@ func main() {
 	shell := flag.String("shell", "/bin/bash", "shell of the terminal")
 	dev := flag.String("dev", "", "serve the page from this folder, to work on it")
 	fake := flag.Bool("fake-radio", false, "use a simulated radio chip")
+	passFile := flag.String("password-file", "/var/lib/linht/web-password", "the password over other networks than USB, made at the first start")
+	openOn := flag.String("open-on", "usb0", "the interface that needs no password, as the radio itself, empty for a password everywhere")
 	flag.Parse()
-	if err := run(*listen, *hosts, *settingsFile, *updateDir, *dataDir, *logFile, *runDir, *shell, *dev, *fake); err != nil {
+	login := &auth.Auth{File: *passFile, Salt: salt(), OpenOn: *openOn}
+	if err := run(*listen, *hosts, *settingsFile, *updateDir, *dataDir, *logFile, *runDir, *shell, *dev, *fake, login); err != nil {
 		slog.Error("linht-web ends", "error", err)
 		os.Exit(1)
 	}
 }
 
-func run(listen, hosts, settingsFile, updateDir, dataDir, logFile, runDir, shell, dev string, fake bool) error {
+// salt of the password: the chip serial number of the i.MX93, so the same
+// password gives another key in each radio
+func salt() string {
+	for _, f := range []string{"/sys/devices/soc0/serial_number", "/etc/machine-id"} {
+		if b, err := os.ReadFile(f); err == nil && len(strings.TrimSpace(string(b))) > 0 {
+			return "linht-web:" + strings.TrimSpace(string(b))
+		}
+	}
+	return "linht-web"
+}
+
+func run(listen, hosts, settingsFile, updateDir, dataDir, logFile, runDir, shell, dev string, fake bool, login *auth.Auth) error {
+	if err := login.Load(); err != nil {
+		return err
+	}
 	hostname, _ := os.Hostname()
 	store := &settings.Store{Path: settingsFile}
 	updater := &update.Updater{Dir: updateDir, Command: "linht-update"}
@@ -85,7 +103,7 @@ func run(listen, hosts, settingsFile, updateDir, dataDir, logFile, runDir, shell
 	logbook.Calls = book.Callsigns
 
 	mux := http.NewServeMux()
-	for _, add := range []func(*http.ServeMux){store.Routes, updater.Routes, rf.Routes, services.Routes, sys.Routes,
+	for _, add := range []func(*http.ServeMux){login.Routes, store.Routes, updater.Routes, rf.Routes, services.Routes, sys.Routes,
 		channels.New(dataDir + "/channels.db").Routes, book.Routes, logbook.Routes,
 		(&term.Terminals{Shell: shell}).Routes, files.Routes} {
 		add(mux)
@@ -109,7 +127,7 @@ func run(listen, hosts, settingsFile, updateDir, dataDir, logFile, runDir, shell
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	server := &http.Server{
-		Handler:           web.NewGuard(hostname, strings.Split(hosts, ",")...).Wrap(mux),
+		Handler:           web.NewGuard(hostname, strings.Split(hosts, ",")...).Wrap(login.Wrap(mux)),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       2 * time.Minute,
 		BaseContext:       func(net.Listener) context.Context { return ctx },

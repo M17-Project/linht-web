@@ -117,3 +117,10 @@ svg { width: 1.25em; height: 1.25em; flex: none }
   #dock button { height: 34px }
   .tiles { grid-auto-rows: minmax(84px, 1fr); padding: 8px; gap: 8px }
 }
+
+/* login.html */
+.login-page { grid-template-rows: auto minmax(0, 1fr) }
+.login-page #stage { display: grid; place-items: center; padding: 16px }
+.login { display: flex; flex-direction: column; gap: 12px; width: min(380px, 100%); background: var(--panel) }
+.login p { line-height: 1.4 }
+.login .actions { margin-top: 0 }

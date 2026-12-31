@@ -1,5 +1,6 @@
 import { $, h, act, ask, button, bytes, date, fail, fill, hold, menu, toast, tool } from '../ui.js'
-import { api, get, query, upload } from '../api.js'
+import { api, get, query, save, upload } from '../api.js'
+import { active } from '../session.js'
 import { svg } from '../icons.js'
 
 const places = ['/', '/home', '/root', '/usr/share/linht', '/var/log', '/tmp']
@@ -59,7 +60,9 @@ export default function create(root) {
     const name = [svg(e.dir ? 'folder' : 'file'), h('span', { class: 'name' }, e.name, e.link && h('small', null, ' → ' + e.link))]
     const open = e.dir ? h('button', { type: 'button', class: 'entry', onclick: () => go(full) }, name)
       : e.special ? h('span', { class: 'entry' }, name)
-        : h('a', { class: 'entry', href: '/api/files/content' + query({ path: full }), download: e.name, title: 'Download' }, name)
+        : h('a', { class: 'entry', href: '/api/files/content' + query({ path: full }), download: e.name, title: 'Download',
+          // with a session the answer is checked before it is saved
+          onclick: ev => { if (active()) { ev.preventDefault(); save('files/content' + query({ path: full }), e.name) } } }, name)
     const more = tool('more', 'More for ' + e.name, () => menu(more, [
       !e.dir && !e.special && ['Download', () => $('a', el).click()],
       ['Rename', () => rename(e)],

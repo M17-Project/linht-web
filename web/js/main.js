@@ -1,9 +1,12 @@
 // Start of the page: launcher, status bar and dock.
 import { $, h, act, bytes, duration, held, toast } from './ui.js'
-import { api } from './api.js'
+import { api, get, loggedOut } from './api.js'
 import { apps, icon, glyph, svg } from './icons.js'
 import { open, showHome, layoutMenu, runningPanel } from './windows.js'
 import { status } from './status.js'
+
+// over another network than USB without a session: to the login
+get('auth').then(a => { if (!a.in) loggedOut() }).catch(() => {})
 
 const groups = [...new Set(Object.values(apps).map(a => a.group))]
 $('#launcher').append(...groups.map(g => h('section', { class: 'group' },
