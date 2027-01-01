@@ -15,6 +15,11 @@ export function shown(f, v) {
 // none, and list the id of a datalist.
 export function control(f, v, change, { slider, empty, list } = {}) {
   const label = f.label
+  if (f.type === 'table') return table(f, v)
+  if (f.readonly) {
+    const text = f.type === 'bool' ? (v === 'true' ? 'Yes' : 'No') : shown(f, v)
+    return h('strong', { class: 'measured' }, text === '' ? '—' : text + (f.unit && f.type !== 'bool' ? ' ' + f.unit : ''))
+  }
   if (f.type === 'bool') return h('input', { type: 'checkbox', class: 'switch', 'aria-label': label, checked: v === 'true', onchange: e => change(String(e.target.checked)) })
   if (f.options) {
     const known = f.options.find(o => equal(o.value, v)), none = empty !== undefined && v === ''
@@ -38,6 +43,15 @@ export function control(f, v, change, { slider, empty, list } = {}) {
     } })
   if (f.type === 'secret') return h('span', { class: 'secret' }, el, button('Show', e => { el.type = el.type === 'password' ? 'text' : 'password'; e.currentTarget.textContent = el.type === 'password' ? 'Show' : 'Hide' }))
   return f.unit ? h('span', { class: 'with-unit' }, el, h('span', { class: 'unit' }, f.unit)) : el
+}
+
+// A measured table "X:A:B,X:A:B,..." (caltab.h of LinHT-utils)
+export function table(f, v) {
+  const rows = String(v ?? '').split(',').map(r => r.trim()).filter(Boolean).map(r => r.split(':'))
+  if (!rows.length) return h('span', { class: 'muted' }, 'Not measured')
+  return h('table', { class: 'cal-table' },
+    h('thead', null, h('tr', null, (f.columns ?? []).map(c => h('th', null, c)))),
+    h('tbody', null, rows.map(r => h('tr', null, r.map(c => h('td', null, c))))))
 }
 
 // A form of several values that are saved together. rows() makes them, wrong()

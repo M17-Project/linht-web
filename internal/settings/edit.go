@@ -308,6 +308,10 @@ func apply(data []byte, changes []Change) (out []byte, conflicts, invalid []Prob
 			invalid = append(invalid, Problem{Path: c.Path, Error: "is not in the settings file"})
 		} else if e.value() != c.Old {
 			conflicts = append(conflicts, Problem{Path: c.Path, Value: e.value()})
+		} else if f != nil && f.Type == "hidden" {
+			invalid = append(invalid, Problem{Path: c.Path, Error: "is not used by any program", Value: e.value()})
+		} else if f != nil && f.ReadOnly {
+			invalid = append(invalid, Problem{Path: c.Path, Error: "is measured by the radio, in Setup > Calibration", Value: e.value()})
 		} else if msg := check(e, f, c.Value); msg != "" {
 			invalid = append(invalid, Problem{Path: c.Path, Error: msg, Value: e.value()})
 		} else {

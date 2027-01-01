@@ -9,7 +9,7 @@ type Field struct {
 	Section string   `json:"section"`
 	Group   string   `json:"group,omitempty"`
 	Label   string   `json:"label"`
-	Type    string   `json:"type"` // bool, int, number, text, choice or secret
+	Type    string   `json:"type"` // bool, int, number, text, choice, secret, table or hidden
 	Unit    string   `json:"unit,omitempty"`
 	Scale   float64  `json:"scale,omitempty"` // shown = stored / scale
 	Min     *float64 `json:"min,omitempty"`
@@ -18,6 +18,10 @@ type Field struct {
 	MaxLen  int      `json:"maxlen,omitempty"`
 	Options []Option `json:"options,omitempty"`
 	Help    string   `json:"help,omitempty"`
+	// Measured by the radio: shown, not changed by the page
+	ReadOnly bool `json:"readonly,omitempty"`
+	// A table: "X:A:B,X:A:B,...", the names of the columns
+	Columns []string `json:"columns,omitempty"`
 
 	null bool // empty is stored as null
 }
@@ -75,6 +79,16 @@ func (f Field) group(g string) Field          { f.Group = g; return f }
 func (f Field) maxLen(n int) Field            { f.MaxLen = n; return f }
 func (f Field) nullable() Field               { f.null = true; return f }
 func (f Field) choice(o []Option) Field       { f.Type = "choice"; f.Options = o; return f }
+func (f Field) measured() Field               { f.ReadOnly = true; return f }
+
+// table is a measured table of Setup > Calibration
+func table(group, path, label string, columns ...string) Field {
+	return Field{Section: "Calibration", Group: group, Path: path, Label: label, Type: "table", ReadOnly: true, Columns: columns}
+}
+
+// hidden is a key that nothing reads any more: it is not shown, also not
+// under Advanced, and may stay in old files
+func hidden(path string) Field { return Field{Path: path, Type: "hidden", ReadOnly: true} }
 
 func field(section, path, label, kind string) Field {
 	return Field{Section: section, Path: path, Label: label, Type: kind}
@@ -159,17 +173,33 @@ func makeFields() []Field {
 		field("RF front end", "frontend.rf_sample_rate", "Sample rate", "number").limits(1, 1000).unit("kHz"),
 		field("RF front end", "frontend.rf_power_out_sp", "Power set point", "number").limits(0, 40).unit("dBm"),
 
-		field("Calibration", s+"rf.freq_corr", "Frequency correction", "number").limits(-100, 100).unit("ppm"),
-		field("Calibration", s+"rf.calibrated", "Compensation valid", "bool"),
-		field("Calibration", s+"rf.i_dc", "DC, I", "number").limits(-1, 1),
-		field("Calibration", s+"rf.q_dc", "DC, Q", "number").limits(-1, 1),
-		field("Calibration", s+"rf.iq_bal", "I/Q balance", "number").limits(-1, 1),
-		field("Calibration", s+"rf.iq_theta", "I/Q angle", "number").limits(-180, 180).unit("°"),
-		field("Calibration", s+"rf.dpd_type", "Predistortion", "").choice(options("NONE", "None", "PASSIVE", "Passive", "ACTIVE", "Active")),
-		field("Calibration", s+"rf.dpd_0", "Predistortion A", "number"),
-		field("Calibration", s+"rf.dpd_1", "Predistortion B", "number"),
-		field("Calibration", s+"rf.dpd_2", "Predistortion C", "number"),
-		field("Calibration", s+"rf.bias_t", "Bias tee", "bool").help("Puts a voltage on the antenna socket"),
+		// What Setup > Calibration of the radio measured (linht-cal, caltab.h
+		// in LinHT-utils): shown as it is, measured again on the radio. Only
+		// the frequency correction may be set by hand.
+		field("Calibration", s+"rf.freq_corr", "Frequency correction", "number").limits(-100, 100).unit("ppm").group("Frequency").
+			help("Of the reference oscillator. Measured in Setup > Calibration > Freq, or set by hand"),
+		field("Calibration", s+"rf.freq_corr_temp", "Measured at", "number").unit("°C").group("Frequency").measured().nullable().
+			help("Temperature of the charger chip. Empty: set by hand"),
+		field("Calibration", s+"rf.cpu_ppm", "Processor crystal", "number").unit("ppm").group("Clocks").measured().
+			help("Keeps the time while the radio is on"),
+		field("Calibration", s+"rf.rtc_xt", "Clock crystal", "number").unit("Hz").scale(1000).group("Clocks").measured().
+			help("The battery-backed clock. 0: not measured"),
+		field("Calibration", s+"rf.rtc_temp", "Measured at", "number").unit("°C").group("Clocks").measured(),
+		table("Receiver", s+"rf.rx_dc", "DC offset", "MHz", "I", "Q").help("CAL 2, subtracted"),
+		table("Receiver", s+"rf.iq_rx", "I/Q correction", "MHz", "Re", "Im").help("CAL 5, at the PGA gain of the measurement"),
+		table("Receiver", s+"rf.iq_rx_pga", "I/Q against the PGA gain", "PGA dB", "Re", "Im").help("CAL 5, added to the one above"),
+		table("Transmitter", s+"rf.tx_dc_mix", "LO leakage correction", "Mixer dB", "I", "Q").help("CAL 1"),
+		table("Transmitter", s+"rf.iq_tx", "I/Q correction", "MHz", "Re", "Im").help("CAL 5, at the mixer gain of the measurement"),
+		table("Transmitter", s+"rf.iq_tx_mix", "I/Q against the mixer gain", "Mixer dB", "Re", "Im").help("CAL 5, added to the one above"),
+		field("Calibration", s+"rf.calibrated", "LO leakage measured", "bool").group("Transmitter").measured().
+			help("CAL 1 has run. Then DC I and Q below are one value of it"),
+		field("Calibration", s+"rf.i_dc", "DC, I", "number").group("Transmitter").measured().help("For GNU Radio flowgraphs"),
+		field("Calibration", s+"rf.q_dc", "DC, Q", "number").group("Transmitter").measured().help("For GNU Radio flowgraphs"),
+		table("Power levels", s+"rf.tx_levels", "FM and M17", "W", "Mixer dB", "Scale").help("Measured with a spectrum analyzer"),
+		table("Power levels", s+"rf.tx_levels_lin", "TETRA, SSB, CARI", "W", "Mixer dB", "Amplitude").help("With predistortion, at most 1.6 W"),
+		// the predistortion is in tx_cal.yaml (shown from txcal.go), the
+		// radio has no bias tee
+		hidden(s + "rf.dpd_type"), hidden(s + "rf.dpd_0"), hidden(s + "rf.dpd_1"), hidden(s + "rf.dpd_2"), hidden(s + "rf.bias_t"),
 	}
 	for _, v := range []struct{ key, name string }{{"vfo_0", "VFO A"}, {"vfo_1", "VFO B"}} {
 		p := "channels." + v.key + "."

@@ -172,3 +172,12 @@
   .log-row .mode { display: none }
 }
 .system-app .password { font-family: monospace; letter-spacing: .05em }
+
+/* measured calibration values and tables (Settings > Calibration) */
+.setting .measured { font-variant-numeric: tabular-nums; font-weight: normal }
+.setting.wide { flex-wrap: wrap }
+.setting.wide .setting-name { flex-basis: 100% }
+.setting.wide .undo { display: none }
+.cal-table { border-collapse: collapse; font-variant-numeric: tabular-nums; max-width: 100%; display: block; overflow-x: auto }
+.cal-table th, .cal-table td { padding: 2px 12px 2px 0; text-align: right; white-space: nowrap }
+.cal-table th { color: var(--dim); font-weight: normal }

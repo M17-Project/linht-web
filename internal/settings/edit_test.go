@@ -42,6 +42,9 @@ func TestEveryFieldIsWritable(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, e := range list {
+		if f := byPath[e.path]; f != nil && f.ReadOnly {
+			continue // TestMeasured
+		}
 		value := e.value() + "1"
 		switch kind(&e, byPath[e.path]) {
 		case "bool":
@@ -243,4 +246,41 @@ func must(b []byte, err error) []byte {
 		panic(err)
 	}
 	return b
+}
+
+// What the radio measured, and what nothing reads, the page does not change.
+func TestMeasured(t *testing.T) {
+	data, err := os.ReadFile("testdata/settings.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]string{
+		"settings.rf.i_dc":       "measured by the radio",
+		"settings.rf.calibrated": "measured by the radio",
+		"settings.rf.bias_t":     "not used",
+		"settings.rf.dpd_0":      "not used",
+	} {
+		e := find(mustParse(t, data), path)
+		if e == nil {
+			t.Fatalf("%s is not in the test file", path)
+		}
+		_, _, invalid, err := apply(data, []Change{{path, e.value(), "1"}})
+		if err != nil || len(invalid) != 1 || !strings.Contains(invalid[0].Error, want) {
+			t.Errorf("%s: %v %v", path, invalid, err)
+		}
+	}
+	// the frequency correction may be set by hand
+	e := find(mustParse(t, data), "settings.rf.freq_corr")
+	if _, _, invalid, err := apply(data, []Change{{e.path, e.value(), "-0.5"}}); err != nil || invalid != nil {
+		t.Errorf("freq_corr: %v %v", invalid, err)
+	}
+}
+
+func mustParse(t *testing.T, data []byte) []entry {
+	t.Helper()
+	list, err := parse(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return list
 }

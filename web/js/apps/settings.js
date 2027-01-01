@@ -96,7 +96,7 @@ export default function create(root, { visible }) {
   function row(e) {
     const f = fields.get(e.path)
     const undo = tool('back', 'Undo', () => { drafts.delete(e.path); notes.delete(e.path); mark(); render() }, { class: 'tool undo' })
-    const r = h('div', { class: 'setting', data: { path: e.path } },
+    const r = h('div', { class: 'setting' + (f?.type === 'table' ? ' wide' : ''), data: { path: e.path } },
       h('div', { class: 'setting-name' }, h('span', { class: f ? '' : 'mono' }, f?.label ?? e.path), h('small', null, f ? f.help ?? '' : (e.comment ?? '').replace(/^#\s*/, '')), h('small', { class: 'note-line', role: 'alert' })),
       undo, control(f ?? { type: e.type, label: e.path }, value(e.path), v => edit(e.path, v), { slider: sliders.test(e.path) }))
     paint(r)
@@ -118,7 +118,25 @@ export default function create(root, { visible }) {
       const g = f.group ?? ''
       groups.set(g, [...groups.get(g) ?? [], row(entries.get(f.path))])
     }
-    fill(page, [...groups].map(([g, rows]) => h('section', { class: 'card' }, g && h('h2', null, g), rows)))
+    fill(page, section === 'Calibration' && h('p', { class: 'muted' }, 'What Setup > Calibration of the radio measured. Measure again there. Only the frequency correction can be set here.'),
+      [...groups].map(([g, rows]) => h('section', { class: 'card' }, g && h('h2', null, g), rows)),
+      section === 'Calibration' && txCal())
+  }
+
+  // the predistortion and LO leakage per level: tx_cal.yaml (CAL 4)
+  function txCal() {
+    const card = h('section', { class: 'card' }, h('h2', null, 'Predistortion'), h('p', { class: 'muted' }, 'Loading'))
+    const n = x => x == null ? '—' : String(x)
+    get('settings/txcal').then(t => {
+      if (!t.entries.length) { fill(card, card.firstChild, h('p', { class: 'muted' }, 'Not measured')); return }
+      fill(card, card.firstChild,
+        h('p', { class: 'muted' }, t.own ? `Measured on this radio (CAL 4), ${t.file}` : `Not measured on this radio: the default of the system, ${t.file}`),
+        h('table', { class: 'cal-table' },
+          h('thead', null, h('tr', null, ['Mixer dB', 'Level', 'DC I', 'DC Q', 'DPD Re (c2 c4 c6)', 'DPD Im', 'ACPR dBc'].map(c => h('th', null, c)))),
+          h('tbody', null, t.entries.map(e => h('tr', null, [e.mix_gain, e.amplitude, n(e.i_dc), n(e.q_dc),
+            e.dpd_re ? e.dpd_re.join(' ') : '—', e.dpd_im ? e.dpd_im.join(' ') : '—', n(e.acpr)].map(c => h('td', null, String(c))))))))
+    }).catch(e => fill(card, card.firstChild, h('p', { class: 'bad' }, e.message)))
+    return card
   }
 
   async function save(ev) {

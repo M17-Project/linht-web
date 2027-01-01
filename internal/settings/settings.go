@@ -16,8 +16,9 @@ import (
 
 // Store is the settings file.
 type Store struct {
-	Path string
-	mu   sync.Mutex
+	Path  string
+	TxCal []string // tx_cal.yaml: the radio's own, then the default
+	mu    sync.Mutex
 }
 
 // Entry is a setting for the page.
@@ -155,6 +156,9 @@ func (s *Store) write(old, data []byte) (bool, error) {
 func (s *Store) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/settings", web.Handle(func(w http.ResponseWriter, r *http.Request) (any, error) {
 		return s.list()
+	}))
+	mux.HandleFunc("GET /api/settings/txcal", web.Handle(func(w http.ResponseWriter, r *http.Request) (any, error) {
+		return s.txCal()
 	}))
 	mux.HandleFunc("PATCH /api/settings", web.Handle(func(w http.ResponseWriter, r *http.Request) (any, error) {
 		var req struct {

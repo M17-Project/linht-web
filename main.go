@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -71,7 +72,8 @@ func run(listen, hosts, settingsFile, updateDir, dataDir, logFile, runDir, shell
 		return err
 	}
 	hostname, _ := os.Hostname()
-	store := &settings.Store{Path: settingsFile}
+	store := &settings.Store{Path: settingsFile,
+		TxCal: []string{dataDir + "/factory/tx_cal.yaml", filepath.Join(filepath.Dir(settingsFile), "tx_cal.yaml")}}
 	updater := &update.Updater{Dir: updateDir, Command: "linht-update"}
 	rf := &radio.Radio{HW: &radio.Board{}, RunFile: runDir + "/linht-web-radio.json"}
 	if fake {
