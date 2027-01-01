@@ -22,6 +22,9 @@ type Field struct {
 	ReadOnly bool `json:"readonly,omitempty"`
 	// A table: "X:A:B,X:A:B,...", the names of the columns
 	Columns []string `json:"columns,omitempty"`
+	// What the programs use while the file does not have it: the page
+	// shows it then, and adds it to the file when it is changed (insert.go)
+	Default string `json:"default,omitempty"`
 
 	null bool // empty is stored as null
 }
@@ -80,6 +83,7 @@ func (f Field) maxLen(n int) Field            { f.MaxLen = n; return f }
 func (f Field) nullable() Field               { f.null = true; return f }
 func (f Field) choice(o []Option) Field       { f.Type = "choice"; f.Options = o; return f }
 func (f Field) measured() Field               { f.ReadOnly = true; return f }
+func (f Field) dflt(v string) Field           { f.Default = v; return f }
 
 // table is a measured table of Setup > Calibration
 func table(group, path, label string, columns ...string) Field {
@@ -101,8 +105,8 @@ var (
 	powerTetra = options("0.1", "0.1 W", "0.2", "0.2 W", "0.5", "0.5 W", "1", "1 W", "2", "1.2 W")
 	// SSB: the peak envelope power measured at each level (the radio's menu)
 	powerSSB = options("0.1", "0.2 W PEP", "0.2", "0.4 W PEP", "0.5", "1 W PEP", "1", "2 W PEP", "2", "2.5 W PEP")
-	nrBoth   = options("off", "Off", "rx", "Receive", "tx", "Microphone", "both", "Both")
-	nrMic    = options("off", "Off", "tx", "Microphone")
+	nrBoth   = options("off", "Off", "rx", "On receive", "tx", "On transmit", "both", "On receive and transmit")
+	nrMic    = options("off", "Off", "tx", "On transmit")
 	dim      = options("0", "Never", "10", "10 s", "15", "15 s", "30", "30 s", "60", "1 min", "120", "2 min", "300", "5 min")
 )
 
@@ -118,36 +122,38 @@ func makeFields() []Field {
 		field("Station", s+"tetra_issi", "TETRA ISSI", "int").limits(0, 16777215).help("0: the DMR ID is used"),
 		field("Station", s+"timezone", "Time zone", "number").limits(-12, 14).step(1).unit("h from UTC"),
 
-		field("FM", s+"fm.bw", "Bandwidth", "").choice(options("12.5", "12.5 kHz", "25", "25 kHz")),
-		field("FM", s+"fm.squelch", "Squelch", "int").limits(0, 9).help("0: open, 9: tightest"),
-		field("FM", s+"fm.shift", "Transmit shift", "int").limits(-50e6, 50e6).unit("MHz").scale(1e6).step(0.0125).help("TX = RX + shift"),
-		field("FM", s+"fm.rx_tone", "Receive tone", "").choice(tones),
-		field("FM", s+"fm.tx_tone", "Transmit tone", "").choice(tones),
-		field("FM", s+"fm.pre_emphasis", "Pre-emphasis", "bool").help("On transmit"),
-		field("FM", s+"fm.de_emphasis", "De-emphasis", "bool").help("On receive"),
-		field("FM", s+"fm.tx_power", "Transmit power", "").choice(power6),
-		field("FM", s+"fm.mic_gain", "Microphone gain", "int").limits(0, 24).unit("dB"),
+		field("FM", s+"fm.bw", "Bandwidth", "").choice(options("12.5", "12.5 kHz", "25", "25 kHz")).dflt("12.5"),
+		field("FM", s+"fm.squelch", "Squelch", "int").limits(0, 9).help("0: open, 9: tightest").dflt("3"),
+		field("FM", s+"fm.shift", "Transmit shift", "int").limits(-50e6, 50e6).unit("MHz").scale(1e6).step(0.0125).help("TX = RX + shift").dflt("0"),
+		field("FM", s+"fm.rx_tone", "Receive tone", "").choice(tones).dflt("off"),
+		field("FM", s+"fm.tx_tone", "Transmit tone", "").choice(tones).dflt("off"),
+		field("FM", s+"fm.pre_emphasis", "Pre-emphasis", "bool").help("On transmit").dflt("true"),
+		field("FM", s+"fm.de_emphasis", "De-emphasis", "bool").help("On receive").dflt("true"),
+		field("FM", s+"fm.tx_power", "Transmit power", "").choice(power6).dflt("5"),
+		field("FM", s+"fm.mic_gain", "Microphone gain", "int").limits(0, 24).unit("dB").dflt("12"),
 
 		field("SSB", s+"ssb.low_cut", "Audio from", "int").limits(100, 3300).step(50).unit("Hz"),
 		field("SSB", s+"ssb.high_cut", "Audio to", "int").limits(300, 3500).step(50).unit("Hz").help("At least 200 Hz above the lower edge"),
-		field("SSB", s+"ssb.tx_power", "Transmit power", "").choice(powerSSB),
+		field("SSB", s+"ssb.tx_power", "Transmit power", "").choice(powerSSB).dflt("2"),
 
-		field("M17", s+"m17.tx_power", "Transmit power", "").choice(power6),
-		field("M17", s+"m17.fargan", "FARGAN voice", "bool").help("Neural speech decoder"),
+		field("M17", s+"m17.tx_power", "Transmit power", "").choice(power6).dflt("5"),
+		field("M17", s+"m17.fargan", "FARGAN", "bool").help("Neural speech decoder (receive only)").dflt("false"),
 
 		field("TETRA", "tetra.mcc", "Country code (MCC)", "int").limits(0, 999),
 		field("TETRA", "tetra.mnc", "Network code (MNC)", "int").limits(0, 16383),
 		field("TETRA", "tetra.colour_code", "Colour code", "int").limits(1, 63),
 		field("TETRA", "tetra.gssi", "Talkgroup (GSSI)", "int").limits(1, 16777214),
 		field("TETRA", "tetra.timeslot", "Speech timeslot", "int").limits(2, 4),
-		field("TETRA", "tetra.tx_power", "Transmit power", "").choice(powerTetra),
-		field("TETRA", "tetra.fargan", "FARGAN voice", "bool").help("Neural speech decoder"),
+		field("TETRA", "tetra.tx_power", "Transmit power", "").choice(powerTetra).dflt("2"),
+		field("TETRA", "tetra.fargan", "FARGAN", "bool").help("Neural speech enhancer (receive only)").dflt("false"),
 
-		field("Noise reduction", s+"noise_reduction.nr_fm", "FM", "").choice(nrBoth),
-		field("Noise reduction", s+"noise_reduction.nr_ssb", "SSB", "").choice(nrBoth),
-		field("Noise reduction", s+"noise_reduction.nr_m17", "M17", "").choice(nrMic),
-		field("Noise reduction", s+"noise_reduction.nr_tetra", "TETRA", "").choice(nrMic),
-		field("Noise reduction", s+"noise_reduction.nr_rade", "RADE", "").choice(nrMic),
+		// linht-menu writes these, as many of FM, SSB, M17 and TETRA, only
+		// when they change on the radio: Default is its value until then
+		field("Noise reduction", s+"noise_reduction.nr_fm", "FM", "").choice(nrBoth).dflt("off"),
+		field("Noise reduction", s+"noise_reduction.nr_ssb", "SSB and AM", "").choice(nrBoth).dflt("off"),
+		field("Noise reduction", s+"noise_reduction.nr_m17", "M17", "").choice(nrMic).dflt("off"),
+		field("Noise reduction", s+"noise_reduction.nr_tetra", "TETRA", "").choice(nrMic).dflt("off"),
+		field("Noise reduction", s+"noise_reduction.nr_rade", "RADE", "").choice(nrMic).dflt("off"),
 
 		field("Display & keys", s+"display.backlight", "Light", "bool").group("Display"),
 		field("Display & keys", s+"display.brightness", "Brightness", "int").limits(0, 255).group("Display"),

@@ -302,9 +302,20 @@ func apply(data []byte, changes []Change) (out []byte, conflicts, invalid []Prob
 		return nil, nil, nil, err
 	}
 	want := map[string]string{}
+	added := map[string]bool{}
 	for _, c := range changes {
 		e, f := find(before, c.Path), byPath[c.Path]
-		if e == nil {
+		if e == nil && f != nil && f.Default != "" && !f.ReadOnly {
+			// not in the file yet: the page has shown the default
+			if c.Old != f.Default {
+				conflicts = append(conflicts, Problem{Path: c.Path, Value: f.Default})
+			} else if msg := check(&entry{path: c.Path, node: &yaml.Node{Tag: "!!str"}}, f, c.Value); msg != "" {
+				invalid = append(invalid, Problem{Path: c.Path, Error: msg, Value: f.Default})
+			} else {
+				want[c.Path] = c.Value
+				added[c.Path] = true
+			}
+		} else if e == nil {
 			invalid = append(invalid, Problem{Path: c.Path, Error: "is not in the settings file"})
 		} else if e.value() != c.Old {
 			conflicts = append(conflicts, Problem{Path: c.Path, Value: e.value()})
@@ -324,6 +335,14 @@ func apply(data []byte, changes []Change) (out []byte, conflicts, invalid []Prob
 
 	out = data
 	for _, c := range changes {
+		if added[c.Path] {
+			f := byPath[c.Path]
+			text := format(&entry{path: c.Path, node: &yaml.Node{Tag: "!!str"}}, f, c.Value)
+			if out, err = insert(out, c.Path, text, insertComment(f)); err != nil {
+				return nil, nil, nil, err
+			}
+			continue
+		}
 		list, err := parse(out)
 		if err != nil {
 			return nil, nil, nil, err
@@ -339,15 +358,24 @@ func apply(data []byte, changes []Change) (out []byte, conflicts, invalid []Prob
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("the changed file would not be valid: %w", err)
 	}
-	if len(after) != len(before) {
+	if len(after) != len(before)+len(added) {
 		return nil, nil, nil, fmt.Errorf("the changed file would have other settings than before")
 	}
-	for i, e := range after {
+	old := map[string]string{}
+	for _, e := range before {
+		old[e.path] = e.value()
+	}
+	for _, e := range after {
 		value, changed := want[e.path]
 		if !changed {
-			value = before[i].value()
+			var ok bool
+			if value, ok = old[e.path]; !ok {
+				return nil, nil, nil, fmt.Errorf("the changed file would have %s, which is new", e.path)
+			}
+		} else if _, ok := old[e.path]; !ok && !added[e.path] {
+			return nil, nil, nil, fmt.Errorf("the changed file would have %s, which is new", e.path)
 		}
-		if e.path != before[i].path || !same(e.value(), value) {
+		if !same(e.value(), value) {
 			return nil, nil, nil, fmt.Errorf("the changed file would have a wrong value for %s", e.path)
 		}
 	}

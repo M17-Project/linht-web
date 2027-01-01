@@ -97,7 +97,8 @@ export default function create(root, { visible }) {
     const f = fields.get(e.path)
     const undo = tool('back', 'Undo', () => { drafts.delete(e.path); notes.delete(e.path); mark(); render() }, { class: 'tool undo' })
     const r = h('div', { class: 'setting' + (f?.type === 'table' ? ' wide' : ''), data: { path: e.path } },
-      h('div', { class: 'setting-name' }, h('span', { class: f ? '' : 'mono' }, f?.label ?? e.path), h('small', null, f ? f.help ?? '' : (e.comment ?? '').replace(/^#\s*/, '')), h('small', { class: 'note-line', role: 'alert' })),
+      h('div', { class: 'setting-name' }, h('span', { class: f ? '' : 'mono' }, f?.label ?? e.path), h('small', null, f ? f.help ?? '' : (e.comment ?? '').replace(/^#\s*/, '')),
+        e.missing && h('small', { class: 'muted' }, 'Not in the file yet: the radio uses this. Saved when changed.'), h('small', { class: 'note-line', role: 'alert' })),
       undo, control(f ?? { type: e.type, label: e.path }, value(e.path), v => edit(e.path, v), { slider: sliders.test(e.path) }))
     paint(r)
     return r

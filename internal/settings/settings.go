@@ -28,6 +28,7 @@ type Entry struct {
 	Value   string `json:"value"`
 	Comment string `json:"comment,omitempty"`
 	Known   bool   `json:"known"`
+	Missing bool   `json:"missing,omitempty"` // not in the file: the default, added when changed
 }
 
 // Get returns the value of a setting, "" if there is none.
@@ -66,7 +67,12 @@ func (s *Store) list() (any, error) {
 	entries := []Entry{}
 	for _, e := range list {
 		f := byPath[e.path]
-		entries = append(entries, Entry{e.path, kind(&e, f), e.value(), e.node.LineComment, f != nil})
+		entries = append(entries, Entry{e.path, kind(&e, f), e.value(), e.node.LineComment, f != nil, false})
+	}
+	for _, f := range Fields {
+		if f.Default != "" && find(list, f.Path) == nil {
+			entries = append(entries, Entry{f.Path, f.Type, f.Default, "", true, true})
+		}
 	}
 	return struct {
 		File     string   `json:"file"`
