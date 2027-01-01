@@ -60,6 +60,27 @@ export function loggedOut() {
   location.replace('/login.html')
 }
 
+// A file of the radio as a Blob, checked like all answers after a login.
+export async function blob(path) {
+  const sig = active() ? sign('GET', target(path)) : null
+  let r
+  try { r = await fetch('/api/' + path, { cache: 'no-store', headers: sig ? { 'X-LinHT-Auth': sig } : {} }) } catch { throw new ApiError('The radio does not answer', 0) }
+  if (r.status === 401) { loggedOut(); throw new ApiError('Log in first', 401) }
+  let status = r.status, body
+  if (sig) {
+    const a = await readSigned(r, tagOf(sig)).catch(e => { throw new ApiError(e.message, 0) })
+    status = a.status
+    body = a.body
+  } else {
+    body = await r.blob()
+  }
+  if (status !== 200) {
+    const e = await body.text().then(JSON.parse).catch(() => null)
+    throw new ApiError(e?.error ?? `The radio answers with error ${status}`, status)
+  }
+  return body
+}
+
 // Saves a file of the radio on this computer. With a session the answer is
 // checked first, then saved from memory. Errors are shown.
 export const save = (path, name = '') => saveFile(path, name).catch(fail)

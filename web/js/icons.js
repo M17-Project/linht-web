@@ -27,6 +27,9 @@ const paths = {
   file: 'M14 6H38L52 20V58H14ZM38 6V20H52',
   upload: 'M32 42V8M18 21 32 7 46 21M8 42V56H56V42',
   download: 'M32 7V41M18 28 32 42 46 28M8 42V56H56V42',
+  ringtones: 'M32 6q-14 0-14 18v12l-6 8H52l-6-8V24Q46 6 32 6M26 50a6 6 0 0 0 12 0',
+  play: 'M22 14 50 32 22 50Z',
+  stop: 'M19 19H45V45H19Z',
   link: 'M26 38 38 26M22 28 14 36a10 10 0 0 0 14 14l8-8M42 36l8-8A10 10 0 0 0 36 14l-8 8',
 }
 
@@ -39,6 +42,7 @@ export const apps = {
   radio: { title: 'SX1255', group: 'Tools', size: [880, 660] },
   terminal: { title: 'Terminal', group: 'Tools', size: [860, 555] },
   files: { title: 'Files', group: 'Tools', size: [820, 600] },
+  ringtones: { title: 'Ringtones', group: 'Tools', size: [640, 620] },
   update: { title: 'Update', group: 'Tools', size: [680, 560] },
   system: { title: 'System', group: 'Tools', size: [620, 640] },
 }

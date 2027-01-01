@@ -78,7 +78,7 @@ func (g *Guard) Wrap(next http.Handler) http.Handler {
 		// xterm.js sets styles; ws: is named because not every browser takes
 		// 'self' for it
 		h.Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; "+
-			"img-src 'self' data:; connect-src 'self' ws://"+r.Host+" wss://"+r.Host+"; "+
+			"img-src 'self' data:; media-src 'self' blob:; connect-src 'self' ws://"+r.Host+" wss://"+r.Host+"; "+
 			"frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 		next.ServeHTTP(w, r)
 	})

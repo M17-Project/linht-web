@@ -24,7 +24,7 @@ export function control(f, v, change, { slider, empty, list } = {}) {
   if (f.options) {
     const known = f.options.find(o => equal(o.value, v)), none = empty !== undefined && v === ''
     const el = h('select', { 'aria-label': label, onchange: () => change(el.value) },
-      empty !== undefined && h('option', { value: '' }, empty), !known && !none && h('option', { value: v }, v || '—'), f.options.map(o => h('option', { value: o.value }, o.label)))
+      empty !== undefined && h('option', { value: '' }, empty), !known && !none && h('option', { value: v }, f.labels?.[v] ?? (v || '—')), f.options.map(o => h('option', { value: o.value }, o.label)))
     el.value = known ? known.value : v
     return el
   }

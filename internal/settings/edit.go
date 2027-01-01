@@ -229,6 +229,9 @@ func check(e *entry, f *Field, value string) string {
 				return ""
 			}
 		}
+		if _, ok := f.Labels[value]; ok {
+			return ""
+		}
 		return "is not one of the choices"
 	default:
 		if f != nil && f.MaxLen > 0 && utf8.RuneCountInString(value) > f.MaxLen {
@@ -307,8 +310,8 @@ func apply(data []byte, changes []Change) (out []byte, conflicts, invalid []Prob
 		e, f := find(before, c.Path), byPath[c.Path]
 		if e == nil && f != nil && f.Default != "" && !f.ReadOnly {
 			// not in the file yet: the page has shown the default
-			if c.Old != f.Default {
-				conflicts = append(conflicts, Problem{Path: c.Path, Value: f.Default})
+			if d := defaultOf(f, before); c.Old != d {
+				conflicts = append(conflicts, Problem{Path: c.Path, Value: d})
 			} else if msg := check(&entry{path: c.Path, node: &yaml.Node{Tag: "!!str"}}, f, c.Value); msg != "" {
 				invalid = append(invalid, Problem{Path: c.Path, Error: msg, Value: f.Default})
 			} else {

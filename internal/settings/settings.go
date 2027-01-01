@@ -71,7 +71,7 @@ func (s *Store) list() (any, error) {
 	}
 	for _, f := range Fields {
 		if f.Default != "" && find(list, f.Path) == nil {
-			entries = append(entries, Entry{f.Path, f.Type, f.Default, "", true, true})
+			entries = append(entries, Entry{f.Path, f.Type, defaultOf(&f, list), "", true, true})
 		}
 	}
 	return struct {
@@ -80,6 +80,12 @@ func (s *Store) list() (any, error) {
 		Fields   []Field  `json:"fields"`
 		Entries  []Entry  `json:"entries"`
 	}{s.Path, Sections, Fields, entries}, nil
+}
+
+// Set changes one setting that had the value old (the default when the
+// file does not have it yet), as the page does: for the other apps.
+func (s *Store) Set(path, old, value string) error {
+	return s.save([]Change{{path, old, value}})
 }
 
 // save makes the changes. The page and the radio may both have changed the

@@ -105,10 +105,10 @@ func insert(data []byte, path, text, comment string) ([]byte, error) {
 	return nil, fmt.Errorf("%s is there already", path)
 }
 
-// insertComment is the comment of a new line: the values of a choice, else
-// the help of the field
+// insertComment is the comment of a new line: the values of a short choice,
+// else the help of the field
 func insertComment(f *Field) string {
-	if len(f.Options) > 0 {
+	if len(f.Options) > 0 && len(f.Options) <= 8 {
 		var v []string
 		for _, o := range f.Options {
 			v = append(v, o.Value)

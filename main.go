@@ -24,6 +24,7 @@ import (
 	"linht-web/internal/files"
 	"linht-web/internal/logbook"
 	"linht-web/internal/radio"
+	"linht-web/internal/ringtones"
 	"linht-web/internal/settings"
 	"linht-web/internal/system"
 	"linht-web/internal/term"
@@ -105,7 +106,8 @@ func run(listen, hosts, settingsFile, updateDir, dataDir, logFile, runDir, shell
 	logbook.Calls = book.Callsigns
 
 	mux := http.NewServeMux()
-	for _, add := range []func(*http.ServeMux){login.Routes, store.Routes, updater.Routes, rf.Routes, services.Routes, sys.Routes,
+	tones := &ringtones.Tones{Dir: dataDir + "/ringtones", Store: store}
+	for _, add := range []func(*http.ServeMux){login.Routes, store.Routes, tones.Routes, updater.Routes, rf.Routes, services.Routes, sys.Routes,
 		channels.New(dataDir + "/channels.db").Routes, book.Routes, logbook.Routes,
 		(&term.Terminals{Shell: shell}).Routes, files.Routes} {
 		add(mux)

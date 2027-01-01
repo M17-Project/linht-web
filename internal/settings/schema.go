@@ -1,6 +1,10 @@
 package settings
 
-import "strings"
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
 
 // Field describes a setting the page has a control for. Keys of the file that
 // are not listed here are shown under "Advanced" as they are.
@@ -22,6 +26,8 @@ type Field struct {
 	ReadOnly bool `json:"readonly,omitempty"`
 	// A table: "X:A:B,X:A:B,...", the names of the columns
 	Columns []string `json:"columns,omitempty"`
+	// the labels of values that are no choice but may be in the file
+	Labels map[string]string `json:"labels,omitempty"`
 	// What the programs use while the file does not have it: the page
 	// shows it then, and adds it to the file when it is changed (insert.go)
 	Default string `json:"default,omitempty"`
@@ -36,7 +42,7 @@ type Option struct {
 }
 
 // Sections in the order of the page.
-var Sections = []string{"Station", "FM", "SSB", "M17", "TETRA", "Noise reduction", "Display & keys",
+var Sections = []string{"Station", "FM", "SSB", "M17", "TETRA", "DAPNET", "FART", "Noise reduction", "Display & keys",
 	"Position", "RF front end", "Calibration", "VFO"}
 
 // The standard tones: CTCSS in Hz and DCS codes.
@@ -52,14 +58,29 @@ const (
 		"703 712 723 731 732 734 743 754"
 )
 
+// the profiles of FART: 1-6 in 25 kHz, 7-13 in 110 kHz, 14-15 in 350 kHz
+var fartProfiles = func() []Option {
+	var o []Option
+	for p := 1; p <= 15; p++ {
+		bw := "25 kHz"
+		if p >= 14 {
+			bw = "350 kHz"
+		} else if p >= 7 {
+			bw = "110 kHz"
+		}
+		o = append(o, Option{Value: strconv.Itoa(p), Label: fmt.Sprintf("%d, %s", p, bw)})
+	}
+	return o
+}()
+
 var tones = func() []Option {
-	o := []Option{{"off", "Off"}}
+	o := []Option{{Value: "off", Label: "Off"}}
 	for _, t := range strings.Fields(ctcss) {
-		o = append(o, Option{t, t + " Hz"})
+		o = append(o, Option{Value: t, Label: t + " Hz"})
 	}
 	for _, kind := range []string{"N", "I"} {
 		for _, c := range strings.Fields(dcs) {
-			o = append(o, Option{"D" + c + kind, "DCS " + c + " " + kind})
+			o = append(o, Option{Value: "D" + c + kind, Label: "DCS " + c + " " + kind})
 		}
 	}
 	return o
@@ -68,22 +89,23 @@ var tones = func() []Option {
 func options(pairs ...string) []Option {
 	var o []Option
 	for i := 0; i+1 < len(pairs); i += 2 {
-		o = append(o, Option{pairs[i], pairs[i+1]})
+		o = append(o, Option{Value: pairs[i], Label: pairs[i+1]})
 	}
 	return o
 }
 
-func (f Field) limits(min, max float64) Field { f.Min, f.Max = &min, &max; return f }
-func (f Field) unit(u string) Field           { f.Unit = u; return f }
-func (f Field) step(s float64) Field          { f.Step = s; return f }
-func (f Field) scale(s float64) Field         { f.Scale = s; return f }
-func (f Field) help(h string) Field           { f.Help = h; return f }
-func (f Field) group(g string) Field          { f.Group = g; return f }
-func (f Field) maxLen(n int) Field            { f.MaxLen = n; return f }
-func (f Field) nullable() Field               { f.null = true; return f }
-func (f Field) choice(o []Option) Field       { f.Type = "choice"; f.Options = o; return f }
-func (f Field) measured() Field               { f.ReadOnly = true; return f }
-func (f Field) dflt(v string) Field           { f.Default = v; return f }
+func (f Field) limits(min, max float64) Field    { f.Min, f.Max = &min, &max; return f }
+func (f Field) unit(u string) Field              { f.Unit = u; return f }
+func (f Field) step(s float64) Field             { f.Step = s; return f }
+func (f Field) scale(s float64) Field            { f.Scale = s; return f }
+func (f Field) help(h string) Field              { f.Help = h; return f }
+func (f Field) group(g string) Field             { f.Group = g; return f }
+func (f Field) maxLen(n int) Field               { f.MaxLen = n; return f }
+func (f Field) nullable() Field                  { f.null = true; return f }
+func (f Field) choice(o []Option) Field          { f.Type = "choice"; f.Options = o; return f }
+func (f Field) measured() Field                  { f.ReadOnly = true; return f }
+func (f Field) dflt(v string) Field              { f.Default = v; return f }
+func (f Field) labels(l map[string]string) Field { f.Labels = l; return f }
 
 // table is a measured table of Setup > Calibration
 func table(group, path, label string, columns ...string) Field {
@@ -107,7 +129,11 @@ var (
 	powerSSB = options("0.1", "0.2 W PEP", "0.2", "0.4 W PEP", "0.5", "1 W PEP", "1", "2 W PEP", "2", "2.5 W PEP")
 	nrBoth   = options("off", "Off", "rx", "On receive", "tx", "On transmit", "both", "On receive and transmit")
 	nrMic    = options("off", "Off", "tx", "On transmit")
-	dim      = options("0", "Never", "10", "10 s", "15", "15 s", "30", "30 s", "60", "1 min", "120", "2 min", "300", "5 min")
+	// the steps of Setup in linht-menu (su_dbright, su_bright), 0 to 255 in
+	// the file, in percent as the menu shows them
+	lightDisplay = options("13", "5 %", "26", "10 %", "64", "25 %", "128", "50 %", "192", "75 %", "255", "100 %")
+	lightKeypad  = options("32", "13 %", "64", "25 %", "128", "50 %", "192", "75 %", "255", "100 %")
+	dim          = options("0", "Never", "10", "10 s", "15", "15 s", "30", "30 s", "60", "1 min", "120", "2 min", "300", "5 min")
 )
 
 // Fields is the list of all known settings. The limits are those of
@@ -120,7 +146,12 @@ func makeFields() []Field {
 		field("Station", s+"callsign", "Callsign", "text").maxLen(9).help("Used by all modes, up to 9 characters"),
 		field("Station", s+"dmr_id", "DMR ID", "int").limits(0, 16777215).help("0: not set"),
 		field("Station", s+"tetra_issi", "TETRA ISSI", "int").limits(0, 16777215).help("0: the DMR ID is used"),
-		field("Station", s+"timezone", "Time zone", "number").limits(-12, 14).step(1).unit("h from UTC"),
+		field("Station", s+"timezone_name", "Time zone", "").choice(zones).labels(zoneLabels).dflt("Etc/UTC").
+			help("A region of /usr/share/zoneinfo, the radio shows its offset"),
+		// off: the offset of the area without summer time all year
+		field("Station", s+"timezone_summer", "Automatically apply DST", "bool").dflt("true"),
+		// the offset in hours: linht-menu keeps it, for files without a region
+		field("", s+"timezone", "Time zone offset", "number").limits(-12, 14),
 
 		field("FM", s+"fm.bw", "Bandwidth", "").choice(options("12.5", "12.5 kHz", "25", "25 kHz")).dflt("12.5"),
 		field("FM", s+"fm.squelch", "Squelch", "int").limits(0, 9).help("0: open, 9: tightest").dflt("3"),
@@ -145,6 +176,8 @@ func makeFields() []Field {
 		field("TETRA", "tetra.gssi", "Talkgroup (GSSI)", "int").limits(1, 16777214),
 		field("TETRA", "tetra.timeslot", "Speech timeslot", "int").limits(2, 4),
 		field("TETRA", "tetra.tx_power", "Transmit power", "").choice(powerTetra).dflt("2"),
+		field("TETRA", "tetra.tx_cipher", "Transmit encryption", "int").limits(0, 30).dflt("0").
+			help("DMO: the number of the SCK, 0 clear. May be illegal: check the local rules"),
 		field("TETRA", "tetra.fargan", "FARGAN", "bool").help("Neural speech enhancer (receive only)").dflt("false"),
 
 		// linht-menu writes these, as many of FM, SSB, M17 and TETRA, only
@@ -156,17 +189,17 @@ func makeFields() []Field {
 		field("Noise reduction", s+"noise_reduction.nr_rade", "RADE", "").choice(nrMic).dflt("off"),
 
 		field("Display & keys", s+"display.backlight", "Light", "bool").group("Display"),
-		field("Display & keys", s+"display.brightness", "Brightness", "int").limits(0, 255).group("Display"),
+		field("Display & keys", s+"display.brightness", "Brightness", "").choice(lightDisplay).group("Display"),
 		field("Display & keys", s+"display.timeout", "Turn off after", "").choice(dim).group("Display"),
 		field("Display & keys", s+"display.on_rx", "On while receiving", "bool").group("Display"),
 		field("Display & keys", s+"keyboard.backlight", "Light", "bool").group("Keypad").help("Goes on and off with the display"),
-		field("Display & keys", s+"keyboard.brightness", "Brightness", "int").limits(0, 255).group("Keypad"),
+		field("Display & keys", s+"keyboard.brightness", "Brightness", "").choice(lightKeypad).group("Keypad"),
 		field("Display & keys", s+"keyboard.timeout", "Turn off after", "").choice(dim).group("Keypad"),
 
 		field("Position", s+"gnss.enabled", "GNSS receiver", "bool").help("Off: it stays in standby"),
 		field("Position", s+"qth.locator", "Locator", "text").maxLen(8).help("4, 6 or 8 characters. Fills in latitude and longitude"),
-		field("Position", s+"qth.lat", "Latitude", "number").limits(-90, 90).unit("° N"),
-		field("Position", s+"qth.lon", "Longitude", "number").limits(-180, 180).unit("° E"),
+		field("Position", s+"qth.lat", "Latitude", "number").limits(-90, 90).unit("\u00b0 N"),
+		field("Position", s+"qth.lon", "Longitude", "number").limits(-180, 180).unit("\u00b0 E"),
 		field("Position", s+"qth.alt", "Altitude", "number").limits(-500, 9000).unit("m"),
 
 		field("RF front end", s+"rx_agc.enabled", "Receive AGC", "bool").help("Lowers the gains below when the signal is strong"),
@@ -184,13 +217,13 @@ func makeFields() []Field {
 		// the frequency correction may be set by hand.
 		field("Calibration", s+"rf.freq_corr", "Frequency correction", "number").limits(-100, 100).unit("ppm").group("Frequency").
 			help("Of the reference oscillator. Measured in Setup > Calibration > Freq, or set by hand"),
-		field("Calibration", s+"rf.freq_corr_temp", "Measured at", "number").unit("°C").group("Frequency").measured().nullable().
+		field("Calibration", s+"rf.freq_corr_temp", "Measured at", "number").unit("\u00b0C").group("Frequency").measured().nullable().
 			help("Temperature of the charger chip. Empty: set by hand"),
 		field("Calibration", s+"rf.cpu_ppm", "Processor crystal", "number").unit("ppm").group("Clocks").measured().
 			help("Keeps the time while the radio is on"),
 		field("Calibration", s+"rf.rtc_xt", "Clock crystal", "number").unit("Hz").scale(1000).group("Clocks").measured().
 			help("The battery-backed clock. 0: not measured"),
-		field("Calibration", s+"rf.rtc_temp", "Measured at", "number").unit("°C").group("Clocks").measured(),
+		field("Calibration", s+"rf.rtc_temp", "Measured at", "number").unit("\u00b0C").group("Clocks").measured(),
 		table("Receiver", s+"rf.rx_dc", "DC offset", "MHz", "I", "Q").help("CAL 2, subtracted"),
 		table("Receiver", s+"rf.iq_rx", "I/Q correction", "MHz", "Re", "Im").help("CAL 5, at the PGA gain of the measurement"),
 		table("Receiver", s+"rf.iq_rx_pga", "I/Q against the PGA gain", "PGA dB", "Re", "Im").help("CAL 5, added to the one above"),
@@ -203,9 +236,21 @@ func makeFields() []Field {
 		field("Calibration", s+"rf.q_dc", "DC, Q", "number").group("Transmitter").measured().help("For GNU Radio flowgraphs"),
 		table("Power levels", s+"rf.tx_levels", "FM and M17", "W", "Mixer dB", "Scale").help("Measured with a spectrum analyzer"),
 		table("Power levels", s+"rf.tx_levels_lin", "TETRA, SSB, CARI", "W", "Mixer dB", "Amplitude").help("With predistortion, at most 1.6 W"),
+		// DAPNET and FART of linht-menu (DAPNET SET, the start of FART)
+		field("DAPNET", s+"dapnet.rics", "Own pager addresses", "text").maxLen(60).help("RICs, comma separated"),
+		field("DAPNET", s+"dapnet.rubrics", "News rubrics", "text").maxLen(60).help("Kept in MSG, 1 to 95, comma separated"),
+		field("FART", s+"fart.freq", "Frequency", "int").limits(420e6, 450e6).unit("MHz").scale(1e6).step(0.0125).dflt("438100000"),
+		field("FART", s+"fart.profile", "Profile", "").choice(fartProfiles).dflt("1"),
+		field("FART", s+"fart.tx_level", "Transmit power", "").choice(options("0", "50 mW", "1", "100 mW", "2", "500 mW", "3", "1 W", "4", "2 W")).dflt("0"),
+		// the SMS tone of linht-menu: set in the Ringtones app, not on this page
+		field("", s+"sms.ringtone", "SMS tone", "text").maxLen(13).dflt("Morse SMS"),
 		// the predistortion is in tx_cal.yaml (shown from txcal.go), the
 		// radio has no bias tee
 		hidden(s + "rf.dpd_type"), hidden(s + "rf.dpd_0"), hidden(s + "rf.dpd_1"), hidden(s + "rf.dpd_2"), hidden(s + "rf.bias_t"),
+		// the old SSB flowgraph (som_ssb.grc) reads these, the radio no longer
+		hidden(s + "rf.iq_bal"), hidden(s + "rf.iq_theta"),
+		// from the time of the GNU Radio flowgraphs, read by nothing
+		hidden("frontend.rf_switch"), hidden("frontend.tx_enabled"), hidden("frontend.rx_enabled"),
 	}
 	for _, v := range []struct{ key, name string }{{"vfo_0", "VFO A"}, {"vfo_1", "VFO B"}} {
 		p := "channels." + v.key + "."

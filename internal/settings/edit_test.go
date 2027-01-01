@@ -219,9 +219,9 @@ func TestTwoWriters(t *testing.T) {
 			defer wg.Done()
 			for i := 0; i < 30; i++ {
 				old := w.s.Get(w.path)
-				value := "1"
-				if old == "1" {
-					value = "2"
+				value := "64" // steps of both brightness lists
+				if old == "64" {
+					value = "128"
 				}
 				if err := w.s.save([]Change{{w.path, old, value}}); err != nil {
 					var e *web.Err

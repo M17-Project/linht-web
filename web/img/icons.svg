@@ -31,6 +31,10 @@
   <path fill="currentColor" fill-rule="evenodd" d="M2 2h11v2h2v2h15v16H2zm2 2v16h24V8H13V6h-2V4z"/>
   <path fill="var(--gold,#ffc800)" d="M8 11h16v2H8zM8 15h10v2H8z"/>
  </symbol>
+ <symbol id="ringtones" viewBox="0 0 32 24">
+  <path fill="currentColor" d="M14 2h4v2h2v2h2v9h2v3H8v-3h2V6h2V4h2z"/>
+  <path fill="var(--gold,#ffc800)" d="M14 19h4v2h-4zM24 6h2v2h-2zm2 3h2v2h-2zM6 6h2v2H6zM4 9h2v2H4z"/>
+ </symbol>
  <symbol id="update" viewBox="0 0 32 24">
   <path fill="currentColor" d="M3 14h3v6h20v-6h3v9H3z"/>
   <path fill="var(--gold,#ffc800)" d="M14 1h4v7h4v2h-2v2h-2v2h-1v2h-2v-2h-1v-2h-2v-2h-2V8h4z"/>
