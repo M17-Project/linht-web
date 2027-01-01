@@ -1,0 +1,113 @@
+/* One set of variables per theme. The other style sheets only use these;
+   what a theme does differently beyond that is at the end of this file. */
+@font-face { font-family: LinHT; src: url('/img/LinHTField6x12.ttf') format('truetype'); font-display: swap }
+
+:root {
+  --mono: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  --copy: system-ui, sans-serif;
+  --shadow: none;
+  --raised: none;
+  --sunken: none;
+  --radius: 0;
+  --radius-win: 0;
+  --border: 1px;
+}
+
+/* Classic: the look of linht-web 1 */
+[data-theme=classic] {
+  color-scheme: dark;
+  --desk: #0d0d0d;
+  --bg: #1a1a1a; --panel: #1a1a1a; --band: #0d0d0d; --band-front: #0d0d0d; --on-band: #33ff33;
+  --fg: #e0e0e0; --dim: #909090; --accent: #33ff33; --on-accent: #0d0d0d; --gold: #33ff33;
+  --good: #00ff00; --bad: #ff5555; --warn: #ffcc33; --on-bad: #0d0d0d;
+  --line: #333; --edge: #555; --field: #0d0d0d; --button: transparent; --on-button: #b0b0b0; --hover: #2b2b2b;
+  --term-bg: #0d0d0d; --term-fg: #e0e0e0; --term-cursor: #33ff33; --term-select: #404040;
+  --mono: "Courier New", Courier, "Liberation Mono", monospace;
+  --font: 14px/1.5 var(--mono); --title: 700 16px/1.2 var(--mono); --title-case: none; --shadow: 0 0 22px #33ff3322;
+}
+
+/* Field: the look of the radio's own screen */
+[data-theme=field] {
+  color-scheme: dark;
+  --desk: radial-gradient(rgba(0,70,170,.35) 1px, transparent 1px) 0 0/12px 12px, #000;
+  --bg: #000; --panel: #000; --band: #001e5a; --band-front: #0046aa; --on-band: #fff;
+  --fg: #fff; --dim: #b4b4b4; --accent: #50e6ff; --on-accent: #000; --gold: #ffc800;
+  --good: #3cff3c; --bad: #ff3c32; --warn: #ffc800; --on-bad: #000;
+  --line: #001e5a; --edge: #0046aa; --field: #000; --button: #001e5a; --on-button: #fff; --hover: #0046aa;
+  --term-bg: #000; --term-fg: #fff; --term-cursor: #50e6ff; --term-select: #0046aa;
+}
+[data-theme=day] {
+  color-scheme: light;
+  --desk: radial-gradient(rgba(20,33,61,.12) 1px, transparent 1px) 0 0/12px 12px, #f1eee4;
+  --bg: #fffdf7; --panel: #fffdf7; --band: #dce4f2; --band-front: #b9cbe8; --on-band: #14213d;
+  --fg: #14213d; --dim: #5a6478; --accent: #00657a; --on-accent: #fff; --gold: #a15c00;
+  --good: #18792b; --bad: #c0281b; --warn: #a15c00; --on-bad: #fff;
+  --line: #c7d1e4; --edge: #8fa3c9; --field: #fff; --button: #dce4f2; --on-button: #14213d; --hover: #b9cbe8;
+  --term-bg: #fffdf7; --term-fg: #14213d; --term-cursor: #00657a; --term-select: #b9cbe8;
+}
+[data-family=field] {
+  --font: 14px/1.45 var(--mono); --title: 24px/1 LinHT, var(--mono); --title-case: uppercase; --border: 2px;
+}
+
+/* ADE: a workstation of the nineties */
+[data-theme=ade] {
+  color-scheme: dark;
+  --desk: #202327;
+  --bg: #3a3d42; --panel: #3a3d42; --band: #55585f; --band-front: #f0a43a; --on-band: #ecebe7;
+  --fg: #ecebe7; --dim: #c9ccd2; --accent: #f0a43a; --on-accent: #1b1c1f; --gold: #f0a43a;
+  --good: #9ad8a0; --bad: #ff98a4; --warn: #f0c04a; --on-bad: #1b1c1f;
+  --line: #2a2c30; --edge: #17181a; --field: #1b1c1f; --button: #464a50; --on-button: #ecebe7; --hover: #555a62;
+  --light: #62666e; --shade: #2a2c30; --deep: #0c0d0e;
+  --term-bg: #1b1c1f; --term-fg: #ecebe7; --term-cursor: #f0a43a; --term-select: #55585f;
+  --shadow: 5px 5px #0008;
+}
+[data-theme=ade-day] {
+  color-scheme: light;
+  --desk: #4f6f78;
+  --bg: #d9d6d0; --panel: #d9d6d0; --band: #6f6c66; --band-front: #1d4e89; --on-band: #fff;
+  --fg: #1a1a1a; --dim: #4a4844; --accent: #1d4e89; --on-accent: #fff; --gold: #1d4e89;
+  --good: #1f6a2e; --bad: #942337; --warn: #7a4a00; --on-bad: #fff;
+  --line: #b5b1a9; --edge: #3d3b38; --field: #fff; --button: #e4e1dc; --on-button: #1a1a1a; --hover: #efede9;
+  --light: #fff; --shade: #9a968f; --deep: #7d7a74;
+  --term-bg: #fff; --term-fg: #1a1a1a; --term-cursor: #1d4e89; --term-select: #bcd0e8;
+  --shadow: 4px 4px #0006;
+}
+[data-family=ade] {
+  --font: 14px/1.45 "IBM Plex Sans", var(--copy); --title: 600 15px/1.2 "IBM Plex Sans", var(--copy); --title-case: none;
+  --raised: inset 1px 1px var(--light), inset -1px -1px var(--shade); --sunken: inset 1px 1px var(--deep);
+}
+
+/* Which icons a theme has */
+.glyph { display: none }
+[data-family=field] .tile .icon { display: none }
+[data-family=field] .tile .glyph { display: block; color: var(--accent) }
+[data-family=ade] .icon { color: inherit }
+
+/* Field */
+[data-family=field] :is(h1, h2, h3, strong, b) { font-weight: 400 }
+[data-family=field] .tile span { text-transform: uppercase }
+[data-family=field] .win.focus .chrome { background: var(--band) }
+[data-family=field] .win.focus { border-color: var(--edge) }
+[data-theme=field] ::selection { background: var(--hover) }
+
+/* ADE */
+[data-family=ade] :is(.win, #bar, #dock, #station, .group, .menu, #panel, dialog, .toast) { box-shadow: var(--raised), var(--shadow) }
+[data-family=ade] :is(#bar, #dock) { box-shadow: var(--raised) }
+[data-family=ade] :is(.win, .group, #station) { padding: 4px }
+[data-family=ade] :is(.tile, .secondary, .primary, .danger, .chip, #dock button, .segments button) { box-shadow: var(--raised) }
+[data-family=ade] :is(button:active, .segments .active, #dock .selected, .chip:active) { box-shadow: var(--sunken) }
+[data-family=ade] .win.focus .chrome { color: var(--on-accent) }
+[data-family=ade] .chrome { border: 0 }
+[data-family=ade] .chrome button { box-shadow: var(--raised); background: var(--button); color: var(--on-button) }
+
+/* Classic */
+[data-family=classic] body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 30000; background: repeating-linear-gradient(0deg, rgba(0,0,0,.15) 0 1px, transparent 1px 3px) }
+[data-family=classic] :is(#brand, .chrome h1, #launcher h2, #station h2) { color: var(--accent); text-shadow: 0 0 8px #33ff3380 }
+[data-family=classic] :is(#brand span, .chrome h1)::before { content: '> ' }
+[data-family=classic] :is(#brand span, .win.focus .chrome h1)::after { content: '_'; animation: blink 1s steps(1) infinite }
+[data-family=classic] .mark { display: none }
+[data-family=classic] .secondary:hover, [data-family=classic] .tile:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px #33ff3340 }
+[data-family=classic] .primary { background: transparent; color: var(--accent); border-color: var(--accent) }
+[data-family=classic] .primary:hover { background: var(--accent); color: var(--on-accent) }
+@keyframes blink { 50% { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }

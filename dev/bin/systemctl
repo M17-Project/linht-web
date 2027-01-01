@@ -1,0 +1,77 @@
+#!/bin/sh
+# Stands in for systemctl: each service is a folder in $LINHT_FAKE/units.
+units=$LINHT_FAKE/units
+verb=
+names=
+for a in "$@"; do
+	case $a in
+	-*) ;;
+	*) if [ -z "$verb" ]; then verb=$a; else names="$names $a"; fi ;;
+	esac
+done
+echo "systemctl $*" >>"$LINHT_FAKE/calls"
+get() { cat "$units/$1/$2" 2>/dev/null; }
+set_active() {
+	echo "$2" >"$units/$1/active"
+	[ "$2" = active ] && date +%s >"$units/$1/since"
+	echo "$(date +%s) $1 is $2" >>"$LINHT_FAKE/journal"
+}
+known() {
+	[ -d "$units/$1" ] && return
+	echo "Unit $1 not found." >&2
+	exit 5
+}
+status=0
+case $verb in
+list-unit-files)
+	for d in "$units"/*; do echo "${d##*/} $(cat "$d/enabled") enabled"; done ;;
+list-units)
+	for d in "$units"/*; do echo "${d##*/} loaded $(cat "$d/active") x x"; done ;;
+is-active)
+	status=3
+	for n in $names; do
+		s=$(get "$n" active)
+		echo "${s:-inactive}"
+		[ "$s" = active ] && status=0
+	done ;;
+show)
+	first=1
+	for n in $names; do
+		[ $first ] || echo
+		first=
+		s=$(get "$n" active)
+		case $s in active) sub=running pid=$((1000 + ${#n})) mem=$((${#n} * 1048576)) ;; failed) sub=failed pid=0 mem='[not set]' ;; *) sub=dead pid=0 mem='[not set]' ;; esac
+		t=$(get "$n" since)
+		cat <<-END
+			MainPID=$pid
+			NRestarts=0
+			MemoryCurrent=$mem
+			Id=$n
+			Description=$(get "$n" description)
+			LoadState=loaded
+			ActiveState=$s
+			SubState=$sub
+			UnitFileState=$(get "$n" enabled)
+			ActiveEnterTimestamp=${t:+@$t}
+		END
+	done ;;
+start | restart)
+	for n in $names; do
+		known "$n"
+		sleep 0.1
+		set_active "$n" active
+	done ;;
+try-restart)
+	for n in $names; do [ "$(get "$n" active)" = active ] && set_active "$n" active; done ;;
+stop)
+	for n in $names; do
+		known "$n"
+		sleep 0.1
+		was=$(get "$n" active)
+		set_active "$n" inactive
+		case $was:$n in active:linht-doom.service | active:linht-fart-ui.service) set_active linht-menu.service active ;; esac
+	done ;;
+enable) for n in $names; do known "$n"; echo enabled >"$units/$n/enabled"; done ;;
+disable) for n in $names; do known "$n"; echo disabled >"$units/$n/enabled"; done ;;
+esac
+exit $status

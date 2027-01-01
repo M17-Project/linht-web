@@ -1,0 +1,74 @@
+/* Controls that all apps use */
+button, input, select, textarea { font: inherit; color: inherit; border-radius: 0 }
+button { background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; touch-action: manipulation }
+button > * { pointer-events: none }
+button:disabled { cursor: default; opacity: .5 }
+:is(button, input, select, textarea, a, .log):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+a { color: var(--accent) }
+strong { font-weight: 600 }
+small, .muted { color: var(--dim); font-size: .9em }
+.mono, .num, output { font-family: var(--mono); font-variant-numeric: tabular-nums }
+.good { color: var(--good) }
+.bad { color: var(--bad) }
+.warn { color: var(--warn) }
+.empty { padding: 2em; text-align: center; color: var(--dim) }
+.offscreen { position: fixed; left: -9999px }
+
+.secondary, .primary, .danger, .chip { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 34px; padding: 0 .85em; border: var(--border) solid var(--edge); border-radius: var(--radius); background: var(--button); color: var(--on-button) }
+.secondary:hover:enabled, .chip:hover { background: var(--hover) }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
+.primary:hover:enabled { filter: brightness(1.12) }
+.danger { background: var(--bad); border-color: var(--bad); color: var(--on-bad) }
+.chip { min-height: 30px; padding: 0 .7em; font-size: .92em }
+.tool { width: 34px; height: 34px; display: inline-grid; place-items: center; flex: none; border-radius: var(--radius) }
+.tool:hover { background: var(--hover) }
+
+input:not([type=checkbox], [type=range]), select, textarea { min-height: 34px; padding: 0 .65em; border: var(--border) solid var(--edge); border-radius: var(--radius); background: var(--field); color: var(--fg); min-width: 0; max-width: 100%; box-shadow: var(--sunken) }
+option { background: var(--field); color: var(--fg) }
+input[type=range] { accent-color: var(--accent); width: 100%; min-width: 60px }
+input[type=checkbox] { accent-color: var(--accent); width: 1.2em; height: 1.2em; margin: 0; flex: none }
+input::placeholder { color: var(--dim) }
+.num { text-align: right }
+.switch { appearance: none; width: 42px !important; height: 22px !important; border: var(--border) solid var(--edge); border-radius: calc(var(--radius) * 2); background: var(--field); position: relative; cursor: pointer }
+.switch::after { content: ''; position: absolute; top: 2px; bottom: 2px; left: 2px; width: 40%; background: var(--dim); border-radius: calc(var(--radius) * 2) }
+.switch:checked { background: var(--accent); border-color: var(--accent) }
+.switch:checked::after { left: auto; right: 2px; background: var(--on-accent) }
+.switch:disabled { opacity: .55; cursor: default }
+.check { display: inline-flex; align-items: center; gap: .5em; white-space: nowrap }
+.with-unit, .slider, .secret { display: flex; align-items: center; gap: .6em; min-width: 0 }
+.unit { color: var(--dim); white-space: nowrap }
+.slider { min-width: 0 }
+.slider input { flex: 1; width: 0 }
+.slider output { flex: none; min-width: 4.6em; text-align: right; white-space: nowrap }
+progress { accent-color: var(--accent); flex: 1; min-width: 60px; height: 12px }
+
+.tools, .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.actions { justify-content: flex-end; margin-top: 12px }
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px }
+.card h2 { font: var(--title); text-transform: var(--title-case); margin-bottom: 8px }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 40px; padding: 4px 0; border-bottom: 1px solid var(--line) }
+.row:last-child { border-bottom: 0 }
+.row > span:first-child { color: var(--dim); flex: none }
+.row > strong { text-align: right; overflow-wrap: anywhere; min-width: 0 }
+.note { padding: 10px 14px; border: 1px solid currentColor; border-radius: var(--radius); overflow-wrap: anywhere }
+.note.busy { color: var(--gold) }
+.log { font: 12.5px/1.5 var(--mono); background: var(--term-bg); color: var(--term-fg); border: 1px solid var(--line); padding: 10px; margin: 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: var(--radius) }
+.log time { color: var(--dim) }
+.segments { display: flex; flex-wrap: wrap; gap: 4px }
+.segments button { flex: 1 1 auto; min-height: 34px; padding: 0 .7em; border: var(--border) solid var(--edge); border-radius: var(--radius); background: var(--field) }
+.segments button:hover:enabled { background: var(--hover) }
+.segments .active, .segments .active:hover:enabled { background: var(--accent); color: var(--on-accent); border-color: var(--accent); opacity: 1 }
+
+dialog { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 18px; background: var(--panel); color: var(--fg); border: var(--border) solid var(--edge); border-radius: var(--radius-win); box-shadow: var(--shadow) }
+dialog::backdrop { background: #0009 }
+dialog form { display: flex; flex-direction: column; gap: 12px }
+dialog h2 { font: var(--title); overflow-wrap: anywhere }
+dialog p { overflow-wrap: anywhere }
+.menu { position: fixed; z-index: 20000; min-width: 170px; padding: 6px; background: var(--panel); border: var(--border) solid var(--edge); border-radius: var(--radius); box-shadow: var(--shadow) }
+.menu button { display: block; width: 100%; text-align: left; padding: .6em .8em; border-radius: var(--radius) }
+.menu button:is(:hover, :focus-visible) { background: var(--hover); outline: 0 }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0 }
+#toasts { position: fixed; z-index: 21000; left: 50%; bottom: 76px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; width: min(560px, calc(100vw - 24px)) }
+.toast { padding: 10px 16px; background: var(--panel); color: var(--fg); border: var(--border) solid var(--edge); border-radius: var(--radius); box-shadow: var(--shadow); overflow-wrap: anywhere; max-width: 100% }
+.toast.bad { border-color: var(--bad); color: var(--bad) }
+.toast.good { border-color: var(--good) }

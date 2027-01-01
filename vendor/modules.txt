@@ -1,0 +1,22 @@
+# github.com/coder/websocket v1.8.12
+## explicit; go 1.19
+github.com/coder/websocket
+github.com/coder/websocket/internal/bpool
+github.com/coder/websocket/internal/errd
+github.com/coder/websocket/internal/util
+github.com/coder/websocket/internal/wsjs
+github.com/coder/websocket/internal/xsync
+github.com/coder/websocket/wsjson
+# github.com/creack/pty v1.1.21
+## explicit; go 1.13
+github.com/creack/pty
+# github.com/warthog618/go-gpiocdev v0.9.0
+## explicit; go 1.19
+github.com/warthog618/go-gpiocdev
+github.com/warthog618/go-gpiocdev/uapi
+# golang.org/x/sys v0.18.0
+## explicit; go 1.18
+golang.org/x/sys/unix
+# gopkg.in/yaml.v3 v3.0.1
+## explicit
+gopkg.in/yaml.v3

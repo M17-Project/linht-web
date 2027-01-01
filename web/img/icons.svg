@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+ <symbol id="radio" viewBox="0 0 32 24">
+  <path fill="currentColor" fill-rule="evenodd" d="M3 6h7V4h5V2h5V0h5v2h-5v2h-5v2h14v16H3zm2 2v12h22V8zm2 5h9v2H7zm0 4h9v2H7zm12 0v-4h2v-1h3v1h1v4h-1v1h-3v-1z"/>
+  <path fill="var(--gold,#ffc800)" d="M7 9h18v2H7zm5-1h2v4h-2z"/>
+ </symbol>
+ <symbol id="channels" viewBox="0 0 32 24">
+  <path fill="currentColor" d="M10 3h19v3H10zm0 7h19v3H10zm0 7h19v3H10z"/>
+  <path fill="var(--gold,#ffc800)" d="M3 3h4v3H3zm0 7h4v3H3zm0 7h4v3H3z"/>
+ </symbol>
+ <symbol id="contacts" viewBox="0 0 32 24">
+  <path fill="currentColor" fill-rule="evenodd" d="M2 2h28v20H2zm2 2v16h24V4zm15 4h7v2h-7zm0 4h7v2h-7z"/>
+  <path fill="var(--gold,#ffc800)" d="M9 6h5v5H9zm-2 7h9v4H7z"/>
+ </symbol>
+ <symbol id="log" viewBox="0 0 32 24">
+  <path fill="currentColor" fill-rule="evenodd" d="M7 1h18v22H7zm2 2v18h14V3z"/>
+  <path fill="var(--gold,#ffc800)" d="M11 6h10v2H11zm0 4h10v2H11zm0 4h10v2H11zm0 4h6v2h-6z"/>
+ </symbol>
+ <symbol id="settings" viewBox="0 0 32 24">
+  <path fill="currentColor" d="M3 4h26v2H3zm0 7h26v2H3zm0 7h26v2H3z"/>
+  <path fill="var(--gold,#ffc800)" d="M9 2h4v6H9zm11 7h4v6h-4zm-8 7h4v6h-4z"/>
+ </symbol>
+ <symbol id="services" viewBox="0 0 32 24">
+  <path fill="currentColor" fill-rule="evenodd" d="M2 1h28v6H2zm2 2v2h24V3zM2 9h28v6H2zm2 2v2h24v-2zM2 17h28v6H2zm2 2v2h24v-2z"/>
+  <path fill="var(--gold,#ffc800)" d="M5 3h4v2H5zM5 11h4v2H5zM5 19h4v2H5zM11 3h2v2h-2zM11 11h2v2h-2zM11 19h2v2h-2z"/>
+ </symbol>
+ <symbol id="terminal" viewBox="0 0 32 24">
+  <path fill="currentColor" fill-rule="evenodd" d="M1 2h30v20H1zM3 4v16h26V4z"/>
+  <path fill="var(--gold,#ffc800)" d="M7 7h3v2h2v2h2v2h-2v2h-2v2H7v-2h2v-2h2v-2H9V9H7zM16 15h8v2h-8z"/>
+ </symbol>
+ <symbol id="files" viewBox="0 0 32 24">
+  <path fill="currentColor" fill-rule="evenodd" d="M2 2h11v2h2v2h15v16H2zm2 2v16h24V8H13V6h-2V4z"/>
+  <path fill="var(--gold,#ffc800)" d="M8 11h16v2H8zM8 15h10v2H8z"/>
+ </symbol>
+ <symbol id="update" viewBox="0 0 32 24">
+  <path fill="currentColor" d="M3 14h3v6h20v-6h3v9H3z"/>
+  <path fill="var(--gold,#ffc800)" d="M14 1h4v7h4v2h-2v2h-2v2h-1v2h-2v-2h-1v-2h-2v-2h-2V8h4z"/>
+ </symbol>
+ <symbol id="system" viewBox="0 0 32 24">
+  <path fill="currentColor" fill-rule="evenodd" d="M2 2h28v17H2zm2 2v13h24V4zm10 15h4v2h6v2H8v-2h6z"/>
+  <path fill="var(--gold,#ffc800)" d="M6 11h3v4H6zM11 7h3v8h-3zM16 9h3v6h-3zM21 5h3v10h-3z"/>
+ </symbol>
+</svg>

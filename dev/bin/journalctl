@@ -1,0 +1,16 @@
+#!/bin/sh
+# Stands in for journalctl: a few old lines, then one every two seconds.
+for a in "$@"; do case $a in --unit=*) unit=${a#--unit=} ;; --lines=*) lines=${a#--lines=} ;; --boot) boot=1 ;; esac; done
+line() { printf '{"__REALTIME_TIMESTAMP":"%s","PRIORITY":"%s","MESSAGE":%s}\n' "$1" "$2" "$3"; }
+now=$(date +%s)
+[ -n "$boot" ] || line "$((now + 9999))000000" 6 '"from an earlier boot"'
+i=${lines:-10}
+while [ "$i" -gt 0 ]; do
+	p=6
+	[ $((i % 17)) = 0 ] && p=4
+	[ $((i % 41)) = 0 ] && p=3
+	line "$((now - i * 7))000000" $p "\"$unit: line $i, signal level -$((60 + i % 50)) dBm\""
+	i=$((i - 1))
+done
+line "${now}000000" 3 '[78,111,116,32,85,84,70,45,56,58,32,255,33]'
+while sleep 2; do line "$(date +%s)000000" 6 "\"$unit: still <b>here</b> at $(date +%T)\""; done

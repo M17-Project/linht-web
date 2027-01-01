@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "linht-clock $*" >>"$LINHT_FAKE/calls"

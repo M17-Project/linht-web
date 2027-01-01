@@ -1,0 +1,129 @@
+#LinHT sample config file
+#Contains settings to be applied at power-on,
+#to be updated before shutdown
+
+#RF frontend settings
+frontend:
+  rf_sample_rate: 125           #SX1255 sample rate, kHz
+  rf_power_out_sp: 37.0         #RF power output setpoint at CW, dBm
+  rf_switch: 0                  #0 - receive path, 1 - transmit path
+  atten_0: 0.0                  #first RX attenuator, dB
+  atten_1: 0.0                  #second RX attenuator, dB
+  lna_gain: 48                  #dB, 48 42 36 24 12 0, the receive AGC goes down from here
+  pga_gain: 24                  #dB
+  dac_gain: 0                   #dB
+  mix_gain: -13.5               #dB
+  tx_enabled: false             #enable TX path?
+  rx_enabled: true              #enable RX path?
+
+#Hardware settings
+settings:
+  fm:
+    bw: 25.0                    #channel, kHz: 12.5 or 25
+    squelch: 0                  #0 open, 1..9 tighter
+    shift: -7600000             #Hz, TX = RX + shift
+    rx_tone: "off"              #off, CTCSS Hz (88.5), DCS (D023N, D023I)
+    tx_tone: "162.2"            #off, CTCSS Hz (88.5), DCS (D023N, D023I)
+    pre_emphasis: true          #750 us on transmit
+    de_emphasis: true           #750 us on receive
+    tx_power: 5                 #TX power level, W: 0.1 0.2 0.5 1 2 5 (5: about 4.5)
+    mic_gain: 20                #microphone gain, dB, 0..24
+  noise_reduction:
+    nr_fm: rx                   #off, rx (what is received), tx (microphone), both
+    nr_tetra: tx                #off, tx
+  callsign: "L1NHT"             #station callsign, for all modes, up to 9 characters
+  dmr_id: 0                     #DMR ID, 0: not set
+  tetra_issi: 0                 #TETRA ISSI, 0: the DMR ID, no TX without one
+  timezone: 2.0                 #UTC-referenced timezone offset
+  keyboard:
+    backlight: true
+    brightness: 255             #0..255
+    timeout: 10                 #seconds before auto-off
+  display:
+    backlight: true
+    brightness: 255             #0..255
+    timeout: 15                 #seconds before auto-off
+    on_rx: false                #light on while receiving, display and keypad as enabled
+  gnss:
+    enabled: false              #GNSS receiver on, false keeps it in standby
+  rx_agc:
+    enabled: true               #receive AGC, false keeps the frontend gains
+  ssb:
+    low_cut: 300                #USB/LSB audio filter, lower edge, Hz
+    high_cut: 3000              #upper edge, Hz, up to 3500
+    tx_power: 2                 #TX power level: 0.1 0.2 0.5 1 2 (2: 2.5 W PEP)
+  qth:
+    locator: ""                 #Maidenhead locator, Setup sets lat and lon from it
+    lat: 0.0                    #observer latitude for SATS without a GNSS fix, degrees north
+    lon: 0.0                    #observer longitude, degrees east (0.0 0.0: not set)
+    alt: 0                      #observer altitude, metres
+  rf:
+    freq_corr: 0.0              #reference frequency correction, ppm
+    calibrated: false           #set to true if the baseband compensation parameters are valid
+    i_dc: 0.0                   #baseband DC compensation - real component (-1.0..+1.0)
+    q_dc: 0.0                   #baseband DC compensation - imaginary component (-1.0..+1.0)
+    iq_bal: 0.0                 #baseband imbalance correction, a_b, positive for real part
+                                #z_out = (1+a_b)*Re(z_in) + (1-a_b)*Im(z_in)*j
+    iq_theta: 0.0               #I/Q rotation angle, theta (degrees)
+                                #z_out = z_in * (cos(theta/180*pi) + j*sin(theta/180*pi))
+    dpd_type: "NONE"            #digital predistortion type: NONE, PASSIVE, ACTIVE
+    dpd_0: 1.0                  #digital predistortion parameter A
+    dpd_1: 0.0                  #digital predistortion parameter B
+    dpd_2: 0.0                  #digital predistortion parameter C
+    bias_t: false               #bias circuit enabled?
+
+#TETRA network and group (linht-tetra)
+tetra:
+  mcc: 260                      #Mobile Country Code
+  mnc: 1717                     #Mobile Network Code
+  colour_code: 1                #TMO colour code
+  gssi: 1000                    #talkgroup
+  timeslot: 2                   #TMO speech timeslot, 2..4
+  tx_power: 0.1                 #TX power level: 0.1 0.2 0.5 1 2 (2: 1.2 W)
+
+#Last used channels
+channels:
+  vfo_0:
+    active: true
+    fg: "/usr/bin/linht-m17"       #M17 in C, or a GNU Radio flowgraph (.py)
+    tx_freq: 433475000          #Hz
+    rx_freq: 433475000          #Hz
+    bw: 12.5e3                  #Hz
+    tx_sust: 120                #transmission sustain time in ms, 0 if usused
+    extra:
+      mode: "M17"
+      submode: "STREAM"
+      squelch_level: -1.0       #power squelch, negative value if disabled
+      ctcss_tone: 0.0           #frequency in Hz or 0.0 if disabled
+      ctcss_tx: false
+      ctcss_rx: false
+      dst: "@ALL"               #M17 destination
+      can: 0                    #M17 Channel Access Number
+      encrypted: false
+      type: null
+      encr_key: null
+      signed: false
+      sign_key: null
+      meta: "NONE"              #META field contents: NONE, GNSS, TEXT, etc.
+  vfo_1:
+    active: false
+    fg: ''
+    tx_freq: 433475000          #Hz
+    rx_freq: 433475000          #Hz
+    bw: 12.5e3                  #Hz
+    tx_sust: 0                  #transmission sustain time in ms, 0 if usused
+    extra:
+      mode: "FM"
+      submode: ''
+      squelch_level: -1.0       #power squelch, negative value if disabled
+      ctcss_tone: 127.3         #frequency in Hz or null if disabled
+      ctcss_tx: true
+      ctcss_rx: true
+      dst: ''                   #M17 destination
+      can: 0                    #M17 Channel Access Number
+      encrypted: false
+      type: null
+      encr_key: null
+      signed: false
+      sign_key: null
+      meta: "NONE"              #META field contents: NONE, GNSS, TEXT, etc.

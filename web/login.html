@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0d">
+<title>LinHT - Log in</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico">
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/themes.css">
+<link rel="stylesheet" href="/css/shell.css">
+<link rel="stylesheet" href="/css/ui.css">
+<script type="module" src="/js/login.js"></script>
+</head>
+<body class="login-page">
+<header id="bar">
+ <strong id="brand"><i class="mark"></i><span>LinHT</span></strong>
+</header>
+<main id="stage">
+ <form id="login" class="card login" autocomplete="on">
+  <h2>Log in</h2>
+  <p class="muted">This network is not the USB cable, so the radio asks for its password.
+   It is on the screen of the radio: SYSTEM, then ENT.</p>
+  <input type="text" name="username" value="root" autocomplete="username" hidden>
+  <input id="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required autofocus>
+  <p id="message" class="muted" role="status"></p>
+  <div class="actions"><button id="go" type="submit" class="primary">Log in</button></div>
+ </form>
+</main>
+<footer></footer>
+<noscript>This page needs JavaScript.</noscript>
+</body>
+</html>
